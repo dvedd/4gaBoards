@@ -22,7 +22,7 @@ const mapStateToProps = (state) => {
   const filterLabels = selectors.selectFilterLabelsForCurrentBoard(state);
   const currentUserMembership = selectors.selectCurrentUserMembershipForCurrentBoard(state);
   const { id, isSubscribed, hideCompletedLists } = currentUserMembership ?? {};
-  const isCurrentUserEditor = can(currentUserMembership, 'edit');
+  const isCurrentUserEditor = can(currentUserMembership, 'edit', undefined, [], selectors.selectCoreSettings(state).boardRoles || []);
   const currentBoard = selectors.selectCurrentBoard(state);
   const board = {
     ...currentBoard,

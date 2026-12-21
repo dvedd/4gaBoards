@@ -6,10 +6,9 @@ import entryActions from '../entry-actions';
 import selectors from '../selectors';
 
 const mapStateToProps = (state) => {
-  const currentUserMembership = selectors.selectCurrentUserMembershipForCurrentBoard(state);
   const listIds = selectors.selectListIdsForCurrentBoard(state);
 
-  const isCurrentUserEditor = !!currentUserMembership && selectors.selectCurrentUser(state).isAdmin;
+  const isCurrentUserEditor = selectors.selectCanManageLists(state, 'listCreate');
 
   return {
     listIds,

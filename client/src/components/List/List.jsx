@@ -41,6 +41,8 @@ const List = React.memo(
     boardLabels,
     boardMemberships,
     canEdit,
+    canReorder,
+    canDelete,
     canCreate,
     canMove,
     createdAt,
@@ -201,7 +203,7 @@ const List = React.memo(
         draggable({
           element: innerWrapper,
           dragHandle: header,
-          canDrag: () => isPersisted && canEdit,
+          canDrag: () => isPersisted && canReorder,
           getInitialData: ({ input }) => ({
             type: DroppableTypes.LIST,
             listId: id,
@@ -241,7 +243,7 @@ const List = React.memo(
       cleanups.push(cardTarget(innerWrapper, cardsCount));
 
       return combine(...cleanups);
-    }, [id, index, isPersisted, canEdit, canMove, isCollapsed, cardsCount, filteredCardsCount, key]);
+    }, [id, index, isPersisted, canEdit, canReorder, canMove, isCollapsed, cardsCount, filteredCardsCount, key]);
 
     useEffect(() => {
       // Vertical auto scroll of the cards while dragging a card - only for scrollable lists
@@ -387,6 +389,7 @@ const List = React.memo(
                     mailServiceAvailable={mailServiceAvailable}
                     mailServiceInboundEmail={mailServiceInboundEmail}
                     canEdit={canEdit}
+                    canDelete={canDelete}
                     canCreate={canCreate}
                     isCompleted={isCompleted}
                     onNameEdit={handleNameEdit}
@@ -435,6 +438,8 @@ List.propTypes = {
   boardLabels: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
   boardMemberships: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
   canEdit: PropTypes.bool.isRequired,
+  canReorder: PropTypes.bool.isRequired,
+  canDelete: PropTypes.bool.isRequired,
   canCreate: PropTypes.bool.isRequired,
   canMove: PropTypes.bool.isRequired,
   createdAt: PropTypes.instanceOf(Date),

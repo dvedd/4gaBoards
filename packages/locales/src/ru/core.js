@@ -1,6 +1,13 @@
 export default {
   translation: {
     common: {
+      addRole: 'Добавить роль',
+      allColumns: 'Все колонки',
+      availableColumns: 'Доступные колонки (N)',
+      roleDescription: 'Описание роли',
+      roles: 'Роли',
+      saveChanges: 'Сохранить изменения',
+
       about: 'О 4ga Boards',
       aboutShort: 'О проекте',
       account: 'Аккаунт',

@@ -208,7 +208,7 @@ export const selectManagedProjectsForCurrentUser = createSelector(
 export const selectProjectsToListsForCurrentUser = createSelector(
   orm,
   (state) => selectCurrentUserId(state),
-  ({ User }, id) => {
+  ({ User, Core }, id) => {
     if (!id) {
       return id;
     }
@@ -226,7 +226,7 @@ export const selectProjectsToListsForCurrentUser = createSelector(
         lists: boardModel
           .getOrderedListsQuerySet()
           .toRefArray()
-          .filter((list) => can(boardModel.getMembershipModelForUser(id)?.ref, 'move', list.id, boardModel.getOrderedListsQuerySet().toRefArray())),
+          .filter((list) => can(boardModel.getMembershipModelForUser(id)?.ref, 'move', list.id, boardModel.getOrderedListsQuerySet().toRefArray(), Core.withId(0)?.boardRoles || [])),
       })),
     }));
   },

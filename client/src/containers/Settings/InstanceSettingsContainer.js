@@ -9,6 +9,8 @@ const mapStateToProps = (state) => {
   const {
     registrationEnabled,
     boardRoles,
+    isSavingRoles = false,
+    rolesSaveError = false,
     localRegistrationEnabled,
     ssoRegistrationEnabled,
     projectCreationAllEnabled,
@@ -29,6 +31,8 @@ const mapStateToProps = (state) => {
   return {
     registrationEnabled,
     boardRoles,
+    isSavingRoles,
+    rolesSaveError,
     localRegistrationEnabled,
     ssoRegistrationEnabled,
     projectCreationAllEnabled,

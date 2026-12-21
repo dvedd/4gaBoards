@@ -417,13 +417,12 @@ paths:
                 allowedRegisterDomains: {}
                 boardRoles:
                   type: array
-                  description: Global custom board roles. Admin only. Replaces the complete collection; assigned roles cannot be removed. Changes apply to all assignments.
+                  description: Global board role definitions, including editable built-in editor/viewer roles. Admin only. Assigned or built-in roles cannot be deleted. Column limits belong to individual board memberships.
                   items:
                     type: object
                     required:
                       - name
                       - permissions
-                      - columnLimit
                     properties:
                       id:
                         type: string
@@ -440,6 +439,10 @@ paths:
                           - move
                           - delete
                           - comment
+                          - listCreate
+                          - listEdit
+                          - listMove
+                          - listDelete
                         additionalProperties: false
                         properties:
                           create:
@@ -452,14 +455,27 @@ paths:
                             type: boolean
                           comment:
                             type: boolean
-                      columnLimit:
-                        type: integer
-                        nullable: true
-                        minimum: 1
-                        maximum: 2147483647
+                          listCreate:
+                            type: boolean
+                          listEdit:
+                            type: boolean
+                          listMove:
+                            type: boolean
+                          listDelete:
+                            type: boolean
                       assignmentCount:
                         type: integer
                         readOnly: true
+                      description:
+                        type: string
+                        maxLength: 2000
+                      builtinKey:
+                        type: string
+                        nullable: true
+                        readOnly: true
+                        enum:
+                          - editor
+                          - viewer
       responses:
         '200':
           description: Success
@@ -2115,6 +2131,12 @@ paths:
                   nullable: true
                   pattern: ^[0-9]+$
                   description: Global custom role ID. Null selects the supplied built-in role. Preferences-only updates preserve the existing role.
+                columnLimit:
+                  type: integer
+                  nullable: true
+                  minimum: 1
+                  maximum: 2147483647
+                  description: First N columns accessible to this member on this board. Null means all columns. Preserved when the global role changes.
               required:
                 - userId
                 - role
@@ -2171,6 +2193,12 @@ paths:
                   nullable: true
                   pattern: ^[0-9]+$
                   description: Global custom role ID. Null selects the supplied built-in role. Preferences-only updates preserve the existing role.
+                columnLimit:
+                  type: integer
+                  nullable: true
+                  minimum: 1
+                  maximum: 2147483647
+                  description: First N columns accessible to this member on this board. Null means all columns. Preserved when the global role changes.
       responses:
         '200':
           description: Success
@@ -2393,6 +2421,7 @@ paths:
         - bearerAuth: []
         - clientId: []
           clientSecret: []
+      description: Requires board membership and the corresponding listCreate/listEdit/listMove/listDelete permission, or system administrator rights.
   /api/lists/{id}:
     patch:
       tags:
@@ -2440,7 +2469,7 @@ paths:
         - bearerAuth: []
         - clientId: []
           clientSecret: []
-      description: Column structure can only be modified by a system administrator with access to the board.
+      description: Requires board membership and the corresponding listCreate/listEdit/listMove/listDelete permission, or system administrator rights.
     delete:
       tags:
         - lists
@@ -2472,7 +2501,7 @@ paths:
         - bearerAuth: []
         - clientId: []
           clientSecret: []
-      description: Column structure can only be modified by a system administrator with access to the board.
+      description: Requires board membership and the corresponding listCreate/listEdit/listMove/listDelete permission, or system administrator rights.
   /api/lists/{listId}/cards:
     post:
       tags:

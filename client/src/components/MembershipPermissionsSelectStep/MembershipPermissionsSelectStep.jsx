@@ -1,104 +1,69 @@
-import React, { useCallback, useState } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
-import { dequal } from 'dequal';
-import omit from 'lodash/omit';
 import PropTypes from 'prop-types';
 
-import { BoardMembershipRoles } from '../../constants/Enums';
-import { Button, ButtonVariant, Popup, Form, Radio, RadioSize } from '../Utils';
+import { Button, ButtonVariant, Popup } from '../Utils';
 
-import * as gs from '../../global.module.scss';
 import * as s from './MembershipPermissionsSelectStep.module.scss';
 
-const MembershipPermissionsSelectStep = React.memo(({ roles, defaultData, title, buttonContent, onSelect, onBack, onClose }) => {
+function ColumnLimit({ value, onChange }) {
   const [t] = useTranslation();
-
-  const [data, setData] = useState(() => ({
-    role: BoardMembershipRoles.EDITOR,
-    canComment: null,
-    ...defaultData,
-  }));
-
-  const handleSelectRoleClick = useCallback((role) => {
-    setData((prevData) => ({
-      ...prevData,
-      role,
-      roleId: null,
-      canComment: role === BoardMembershipRoles.VIEWER ? !!prevData.canComment : null,
-    }));
-  }, []);
-
-  const handleSettingChange = useCallback((e) => {
-    const { name, checked } = e.target;
-    setData((prevData) => ({
-      ...prevData,
-      [name]: checked,
-    }));
-  }, []);
-
-  const handleSubmit = useCallback(() => {
-    if (!dequal(data, defaultData)) {
-      onSelect(data.role === BoardMembershipRoles.VIEWER ? data : omit(data, 'canComment'));
-    }
-
-    onClose();
-  }, [defaultData, onSelect, onClose, data]);
-
-  const handleKeyDown = useCallback(
-    (e) => {
-      switch (e.key) {
-        case 'Enter': {
-          handleSubmit();
-          break;
-        }
-        case 'Escape': {
-          onClose();
-          break;
-        }
-        default:
-      }
-    },
-    [handleSubmit, onClose],
+  return (
+    <div className={s.limit}>
+      <label htmlFor="membership-column-limit">
+        {t('common.availableColumns')}
+        <input id="membership-column-limit" type="number" min="1" max="2147483647" step="1" value={value ?? ''} disabled={value === null} onChange={(event) => onChange(Number(event.target.value))} />
+      </label>
+      <label htmlFor="membership-all-columns" className={s.allColumns}>
+        <input id="membership-all-columns" type="checkbox" checked={value === null} onChange={(event) => onChange(event.target.checked ? null : 1)} />
+        {t('common.allColumns')}
+      </label>
+    </div>
   );
+}
+ColumnLimit.propTypes = { value: PropTypes.number, onChange: PropTypes.func.isRequired };
+ColumnLimit.defaultProps = { value: null };
+
+function RoleChoice({ role, selected, onSelect }) {
+  const [t] = useTranslation();
+  return (
+    <Button type="button" variant={ButtonVariant.Popup} className={clsx(s.choice, selected && s.selected)} aria-pressed={selected} onClick={onSelect}>
+      <span className={s.menuItemTitle}>{role.name.startsWith('common.') ? t(role.name) : role.name}</span>
+      {role.description && <span className={s.menuItemDescription}>{role.description}</span>}
+    </Button>
+  );
+}
+RoleChoice.propTypes = { role: PropTypes.object.isRequired, selected: PropTypes.bool.isRequired, onSelect: PropTypes.func.isRequired }; // eslint-disable-line react/forbid-prop-types
+
+function MembershipPermissionsSelectStep({ roles, defaultData, title, buttonContent, onSelect, onBack, onClose }) {
+  const [t] = useTranslation();
+  const [data, setData] = useState(() => ({ role: 'editor', columnLimit: null, canComment: false, ...defaultData }));
+  const selected = roles.find((role) => (data.roleId ? role.id === data.roleId : role.builtinKey === data.role));
+  const valid = data.columnLimit === null || (Number.isInteger(data.columnLimit) && data.columnLimit > 0 && data.columnLimit <= 2147483647);
+  const save = () => {
+    if (!valid || !selected) return;
+    onSelect({ ...data, roleId: selected.id, role: selected.builtinKey || 'editor' });
+    onClose();
+  };
 
   return (
     <>
       <Popup.Header onBack={onBack}>{t(title, { context: 'title' })}</Popup.Header>
-      <Popup.Content isMinContent>
-        <Form onKeyDown={handleKeyDown}>
-          <Button variant={ButtonVariant.Popup} onClick={() => handleSelectRoleClick(BoardMembershipRoles.EDITOR)} className={clsx(!data.roleId && data.role === BoardMembershipRoles.EDITOR && s.selected)}>
-            <div className={s.menuItemTitle}>{t('common.editor')}</div>
-            <div className={s.menuItemDescription}>{t('common.canEditContentOfBoard')}</div>
-          </Button>
-          <Button
-            variant={ButtonVariant.Popup}
-            onClick={() => handleSelectRoleClick(BoardMembershipRoles.VIEWER)}
-            className={clsx(data.role === BoardMembershipRoles.VIEWER && s.selected, data.role !== BoardMembershipRoles.VIEWER && s.last)}
-          >
-            <div className={s.menuItemTitle}>{t('common.viewer')}</div>
-            <div className={s.menuItemDescription}>{t('common.canOnlyViewBoard')}</div>
-          </Button>
+      <Popup.Content>
+        <div className={s.choices}>
           {roles.map((role) => (
-            <Button key={role.id} variant={ButtonVariant.Popup} className={clsx(data.roleId === role.id && s.selected)} onClick={() => setData({ ...data, role: BoardMembershipRoles.EDITOR, roleId: role.id })}>
-              {role.name}
-            </Button>
+            <RoleChoice key={role.id} role={role} selected={selected?.id === role.id} onSelect={() => setData({ ...data, roleId: role.id, role: role.builtinKey || 'editor' })} />
           ))}
-          {data.role === BoardMembershipRoles.VIEWER && (
-            <div className={s.commentSettings}>
-              <Radio size={RadioSize.Size12} name="canComment" checked={data.canComment} onChange={handleSettingChange} className={s.commentSettingsRadio} />
-              <div className={clsx(s.commentSettingsText, s.last)}>{t('common.canComment')}</div>
-            </div>
-          )}
-          <div className={gs.controls}>
-            <Button variant={ButtonVariant.Submit} content={t(buttonContent)} onClick={handleSubmit} />
-          </div>
-        </Form>
+        </div>
+        <ColumnLimit value={data.columnLimit} onChange={(columnLimit) => setData({ ...data, columnLimit })} />
+        <div className={s.controls}>
+          <Button type="button" variant={ButtonVariant.Submit} content={t(buttonContent)} disabled={!valid || !selected} onClick={save} />
+        </div>
       </Popup.Content>
     </>
   );
-});
-
+}
 MembershipPermissionsSelectStep.propTypes = {
   roles: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
   defaultData: PropTypes.object, // eslint-disable-line react/forbid-prop-types
@@ -108,11 +73,6 @@ MembershipPermissionsSelectStep.propTypes = {
   onBack: PropTypes.func.isRequired,
   onClose: PropTypes.func.isRequired,
 };
+MembershipPermissionsSelectStep.defaultProps = { defaultData: undefined, title: 'common.selectPermissions', buttonContent: 'common.save' };
 
-MembershipPermissionsSelectStep.defaultProps = {
-  defaultData: undefined,
-  title: 'common.selectPermissions',
-  buttonContent: 'common.selectPermissions',
-};
-
-export default MembershipPermissionsSelectStep;
+export default React.memo(MembershipPermissionsSelectStep);

@@ -2,115 +2,121 @@ import React, { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import PropTypes from 'prop-types';
 
-import { Button, ButtonVariant } from '../../Utils';
+import { Button, ButtonVariant, IconType } from '../../Utils';
 
 import * as s from './BoardRolesEditor.module.scss';
 
-const labels = { create: 'addCard', edit: 'editCard', move: 'moveCard_title', delete: 'deleteCard', comment: 'canComment' };
-const emptyRole = () => ({ name: '', columnLimit: null, permissions: { create: false, edit: false, move: false, delete: false, comment: false } });
+const cardLabels = { create: 'addCard', edit: 'editCard', move: 'moveCard_title', delete: 'deleteCard', comment: 'canComment' };
+const columnLabels = { listCreate: 'addList', listEdit: 'edit', listMove: 'move', listDelete: 'deleteList' };
+const emptyRole = () => ({ name: '', description: '', permissions: Object.fromEntries([...Object.keys(cardLabels), ...Object.keys(columnLabels)].map((key) => [key, false])) });
+const roleProps = { role: PropTypes.object.isRequired, onChange: PropTypes.func.isRequired }; // eslint-disable-line react/forbid-prop-types
 
-function ColumnFields({ role, onChange }) {
+function PermissionGroup({ role, labels, title, onChange }) {
   const [t] = useTranslation();
   const id = useId();
   return (
-    <>
-      <label htmlFor={`${id}-limit`}>
-        {t('common.lists')} (N)
-        <input
-          id={`${id}-limit`}
-          aria-label={t('common.lists')}
-          type="number"
-          min="1"
-          max="2147483647"
-          step="1"
-          value={role.columnLimit ?? ''}
-          disabled={role.columnLimit === null}
-          onChange={(e) => onChange({ ...role, columnLimit: Number(e.target.value) })}
-        />
-      </label>
-      <label htmlFor={`${id}-all`}>
-        <input id={`${id}-all`} type="checkbox" checked={role.columnLimit === null} onChange={(e) => onChange({ ...role, columnLimit: e.target.checked ? null : 1 })} />
-        {t('common.all')}
-      </label>
-    </>
+    <fieldset className={s.permissions}>
+      <legend>{title}</legend>
+      {Object.entries(labels).map(([key, label]) => (
+        <label key={key} htmlFor={`${id}-${key}`} className={s.permission}>
+          <input id={`${id}-${key}`} type="checkbox" checked={!!role.permissions[key]} onChange={(event) => onChange({ ...role, permissions: { ...role.permissions, [key]: event.target.checked } })} />
+          <span>{t(`common.${label}`, { context: 'title' })}</span>
+        </label>
+      ))}
+    </fieldset>
   );
 }
+PermissionGroup.propTypes = { ...roleProps, labels: PropTypes.object.isRequired, title: PropTypes.string.isRequired }; // eslint-disable-line react/forbid-prop-types
 
 function RoleFields({ role, onChange }) {
   const [t] = useTranslation();
   const id = useId();
+  const name = role.name.startsWith('common.') ? t(role.name) : role.name;
   return (
-    <>
-      <input aria-label={t('common.name')} value={role.name} maxLength={200} onChange={(e) => onChange({ ...role, name: e.target.value })} required />
-      {Object.entries(labels).map(([key, label]) => (
-        <label key={key} htmlFor={`${id}-${key}`}>
-          <input id={`${id}-${key}`} type="checkbox" checked={role.permissions[key]} onChange={(e) => onChange({ ...role, permissions: { ...role.permissions, [key]: e.target.checked } })} />
-          {t(`common.${label}`)}
-        </label>
-      ))}
-      <ColumnFields role={role} onChange={onChange} />
-    </>
+    <div className={s.fields}>
+      <label htmlFor={`${id}-name`}>
+        {t('common.name')}
+        <input aria-label={t('common.name')} id={`${id}-name`} value={name} maxLength={200} onChange={(event) => onChange({ ...role, name: event.target.value })} required />
+      </label>
+      <label htmlFor={`${id}-description`}>
+        {t('common.roleDescription')}
+        <textarea
+          aria-label={t('common.roleDescription')}
+          id={`${id}-description`}
+          value={role.description || ''}
+          maxLength={2000}
+          rows={2}
+          onChange={(event) => onChange({ ...role, description: event.target.value })}
+        />
+      </label>
+    </div>
   );
 }
-
-ColumnFields.propTypes = { role: PropTypes.object.isRequired, onChange: PropTypes.func.isRequired }; // eslint-disable-line react/forbid-prop-types
-
-RoleFields.propTypes = { role: PropTypes.object.isRequired, onChange: PropTypes.func.isRequired }; // eslint-disable-line react/forbid-prop-types
+RoleFields.propTypes = roleProps;
 
 function RoleRow({ role, onChange, onDelete }) {
   const [t] = useTranslation();
   return (
-    <fieldset>
+    <article className={s.role}>
       <RoleFields role={role} onChange={onChange} />
-      <Button type="button" variant={ButtonVariant.Default} disabled={role.assignmentCount > 0} onClick={onDelete}>
-        {t('common.delete')}
-      </Button>
-    </fieldset>
+      <div className={s.groups}>
+        <PermissionGroup role={role} onChange={onChange} labels={cardLabels} title={t('common.card')} />
+        <PermissionGroup role={role} onChange={onChange} labels={columnLabels} title={t('common.list')} />
+      </div>
+      {!role.builtinKey && (
+        <Button type="button" variant={ButtonVariant.DefaultBorder} className={s.delete} content={t('common.delete')} icon={IconType.Trash} disabled={role.assignmentCount > 0} onClick={onDelete} />
+      )}
+    </article>
   );
 }
+RoleRow.propTypes = { ...roleProps, onDelete: PropTypes.func.isRequired };
 
-RoleRow.propTypes = { role: PropTypes.object.isRequired, onChange: PropTypes.func.isRequired, onDelete: PropTypes.func.isRequired }; // eslint-disable-line react/forbid-prop-types
-
-function RoleButtons({ onAdd }) {
+function RoleActions({ dirty, valid, saving, onAdd, onReset, onSave }) {
   const [t] = useTranslation();
   return (
-    <>
-      <Button type="button" variant={ButtonVariant.Default} onClick={onAdd}>
-        {t('common.add')}
-      </Button>
-      <Button type="submit" variant={ButtonVariant.Submit}>
-        {t('common.save')}
-      </Button>
-    </>
+    <div className={s.actions}>
+      <Button type="button" variant={ButtonVariant.DefaultBorder} className={s.add} content={t('common.addRole')} icon={IconType.Plus} disabled={saving} onClick={onAdd} />
+      <div className={s.saveActions}>
+        <Button type="button" variant={ButtonVariant.DefaultBorder} content={t('common.cancel')} disabled={!dirty || saving} onClick={onReset} />
+        <Button type="button" variant={ButtonVariant.Submit} content={t('common.saveChanges')} disabled={!dirty || !valid || saving} onClick={onSave} />
+      </div>
+    </div>
   );
 }
+RoleActions.propTypes = {
+  dirty: PropTypes.bool.isRequired,
+  valid: PropTypes.bool.isRequired,
+  saving: PropTypes.bool.isRequired,
+  onAdd: PropTypes.func.isRequired,
+  onReset: PropTypes.func.isRequired,
+  onSave: PropTypes.func.isRequired,
+};
 
-RoleButtons.propTypes = { onAdd: PropTypes.func.isRequired };
-
-function BoardRolesEditor({ roles, onSave }) {
+function BoardRolesEditor({ roles, saving, error, onSave }) {
   const [t] = useTranslation();
   const [draft, setDraft] = useState(roles);
   useEffect(() => setDraft(roles), [roles]);
 
-  const count = roles.filter((role) => JSON.stringify(role) !== JSON.stringify(draft.find((item) => item.id === role.id))).reduce((total, role) => total + (role.assignmentCount || 0), 0);
-  const save = (event) => {
-    event.preventDefault();
-    onSave(draft);
-  };
-
+  const dirty = JSON.stringify(draft) !== JSON.stringify(roles);
+  const valid = draft.every((role) => role.name.trim());
+  const update = (index, next) => setDraft(draft.map((role, i) => (i === index ? next : role)));
   return (
-    <form className={s.wrapper} onSubmit={save}>
-      <h3>
-        {t('common.editPermissions')} ({count})
-      </h3>
-      {draft.map((role, index) => (
-        <RoleRow key={role.id || `new:${index}`} role={role} onChange={(next) => setDraft(draft.map((item, i) => (i === index ? next : item)))} onDelete={() => setDraft(draft.filter((_, i) => i !== index))} />
-      ))}
-      <RoleButtons onAdd={() => setDraft([...draft, emptyRole()])} />
-    </form>
+    <section className={s.wrapper} aria-label={t('common.roles')} aria-busy={saving}>
+      <h3>{t('common.roles')}</h3>
+      <fieldset className={s.roleList} disabled={saving}>
+        {draft.map((role, index) => (
+          <RoleRow key={role.id || `new:${index}`} role={role} onChange={(next) => update(index, next)} onDelete={() => setDraft(draft.filter((_, i) => i !== index))} />
+        ))}
+      </fieldset>
+      {error && (
+        <p className={s.error} role="alert">
+          {t('error.unknownError')}
+        </p>
+      )}
+      <RoleActions dirty={dirty} valid={valid} saving={saving} onAdd={() => setDraft([...draft, emptyRole()])} onReset={() => setDraft(roles)} onSave={() => onSave(draft)} />
+    </section>
   );
 }
-
-BoardRolesEditor.propTypes = { roles: PropTypes.array.isRequired, onSave: PropTypes.func.isRequired }; // eslint-disable-line react/forbid-prop-types
+BoardRolesEditor.propTypes = { roles: PropTypes.array.isRequired, saving: PropTypes.bool.isRequired, error: PropTypes.bool.isRequired, onSave: PropTypes.func.isRequired }; // eslint-disable-line react/forbid-prop-types
 
 export default BoardRolesEditor;

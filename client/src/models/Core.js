@@ -18,6 +18,8 @@ export default class extends BaseModel {
   static fields = {
     id: attr(),
     boardRoles: attr(),
+    isSavingRoles: attr({ getDefault: () => false }),
+    rolesSaveError: attr({ getDefault: () => false }),
     registrationEnabled: attr(),
     localRegistrationEnabled: attr(),
     ssoRegistrationEnabled: attr(),
@@ -62,15 +64,18 @@ export default class extends BaseModel {
       case ActionTypes.CORE_SETTINGS_UPDATE__SUCCESS:
       case ActionTypes.CORE_SETTINGS_UPDATE_HANDLE:
         Core.upsert(normalizeCoreSettings(payload.data));
+        Core.withId(0)?.update({ isSavingRoles: false, rolesSaveError: false });
         break;
       case ActionTypes.CORE_SETTINGS_UPDATE: {
-        Core.withId(0)?.update(normalizeCoreSettings(payload.data));
+        const { boardRoles, ...settings } = payload.data;
+        Core.withId(0)?.update({ ...normalizeCoreSettings(settings), ...(boardRoles !== undefined && { isSavingRoles: true, rolesSaveError: false }) });
         break;
       }
       case ActionTypes.CORE_SETTINGS_UPDATE__FAILURE:
         if (payload.data) {
           Core.upsert(normalizeCoreSettings(payload.data));
         }
+        Core.withId(0)?.update({ isSavingRoles: false, rolesSaveError: true });
 
         break;
       case ActionTypes.ACTIVITIES_INSTANCE_FETCH:

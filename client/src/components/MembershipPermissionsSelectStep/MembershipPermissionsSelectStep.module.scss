@@ -1,33 +1,68 @@
 :global(#app) {
-  .menuItemDescription {
-    color: var(--text3);
+  .choices {
+    display: grid;
+    gap: 8px;
+    min-width: 250px;
+    max-width: 360px;
   }
-
-  .menuItemTitle {
-    margin-bottom: 8px;
+  .choice {
+    height: auto;
+    display: grid;
+    gap: 5px;
+    width: 100%;
+    padding: 12px 14px;
+    text-align: left;
+    border: 1px solid transparent;
+    border-radius: 6px;
   }
-
   .selected {
+    border-color: var(--text3);
     background: var(--backgroundPopupHover);
   }
-
-  .last {
-    margin-bottom: 6px;
+  .menuItemTitle {
+    font-weight: 600;
   }
-
-  .commentSettings {
-    display: flex;
-    flex-direction: row;
-    margin: 16px 0 10px 0;
-  }
-
-  .commentSettingsRadio {
-    margin: 0 16px;
-  }
-
-  .commentSettingsText {
-    color: var(--text1);
+  .menuItemDescription {
+    color: var(--text3);
     font-size: 12px;
-    line-height: 18px;
+    line-height: 1.5;
+    white-space: normal;
+  }
+  .limit {
+    display: grid;
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--borderVivid);
+    label {
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+    }
+    input[type='number'] {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 8px 10px;
+      color: var(--text1);
+      background: var(--backgroundButtonDefault);
+      border: 1px solid var(--borderVivid);
+      border-radius: 4px;
+    }
+    .allColumns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  }
+  .controls {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 18px;
+    button {
+      width: auto;
+      height: auto;
+      min-height: 36px;
+      padding: 8px 14px;
+    }
   }
 }

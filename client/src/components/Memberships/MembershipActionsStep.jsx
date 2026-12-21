@@ -70,7 +70,7 @@ const MembershipActionsStep = React.memo(
 
           return (
             <PermissionsSelectStep
-              defaultData={pick(membership, ['role', 'roleId', 'canComment'])}
+              defaultData={pick(membership, ['role', 'roleId', 'columnLimit', 'canComment'])}
               title="common.editPermissions"
               buttonContent="common.save"
               onSelect={handleRoleSelect}

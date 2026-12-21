@@ -18,8 +18,7 @@ const makeMapStateToProps = () => {
     const filteredCardIds = selectFilteredCardIdsByListId(state, id);
     const boardLabels = selectors.selectLabelsForCurrentBoard(state);
     const boardMemberships = selectors.selectMembershipsForCurrentBoard(state);
-    const currentUserMembership = selectors.selectCurrentUserMembershipForCurrentBoard(state);
-    const isCurrentUserEditor = !!currentUserMembership && selectors.selectCurrentUser(state).isAdmin;
+    const isCurrentUserEditor = selectors.selectCanManageLists(state, 'listEdit', id);
     const activities = selectors.selectListActivitiesById(state, id);
     const isManager = selectors.selectIsCurrentUserManagerForCurrentProject(state);
     const mailTokens = selectors.selectMailTokensByListId(state, id);
@@ -40,6 +39,8 @@ const makeMapStateToProps = () => {
       boardLabels,
       boardMemberships,
       canEdit: isCurrentUserEditor,
+      canReorder: selectors.selectCanManageLists(state, 'listMove', id),
+      canDelete: selectors.selectCanManageLists(state, 'listDelete', id),
       canCreate: selectors.selectCanForList(state, id, 'create'),
       canMove: selectors.selectCanForList(state, id, 'move'),
       createdAt,

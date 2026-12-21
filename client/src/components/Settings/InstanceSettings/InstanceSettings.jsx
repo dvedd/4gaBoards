@@ -23,6 +23,8 @@ const InstanceSettings = React.memo(
   ({
     registrationEnabled,
     boardRoles,
+    isSavingRoles,
+    rolesSaveError,
     localRegistrationEnabled,
     ssoRegistrationEnabled,
     projectCreationAllEnabled,
@@ -302,7 +304,6 @@ const InstanceSettings = React.memo(
           </div>
           {demoMode && <p className={sShared.demoMode}>{t('common.demoModeExplanation')}</p>}
         </div>
-        <BoardRolesEditor roles={boardRoles || []} onSave={(roles) => onCoreSettingsUpdate({ boardRoles: roles })} />
         <Table.Container className={s.container}>
           <Table.Wrapper className={clsx(gs.scrollableX)}>
             <Table ref={tableRef} style={{ width: `${table.getCenterTotalSize()}px` }}>
@@ -339,12 +340,15 @@ const InstanceSettings = React.memo(
             </Table>
           </Table.Wrapper>
         </Table.Container>
+        <BoardRolesEditor roles={boardRoles || []} saving={isSavingRoles} error={rolesSaveError} onSave={(roles) => onCoreSettingsUpdate({ boardRoles: roles })} />
       </div>
     );
   },
 );
 
 InstanceSettings.propTypes = {
+  isSavingRoles: PropTypes.bool.isRequired,
+  rolesSaveError: PropTypes.bool.isRequired,
   boardRoles: PropTypes.array, // eslint-disable-line react/forbid-prop-types
   registrationEnabled: PropTypes.bool.isRequired,
   localRegistrationEnabled: PropTypes.bool.isRequired,

@@ -1,4 +1,4 @@
-const permissions = ['create', 'edit', 'move', 'delete', 'comment'];
+const permissions = ['create', 'edit', 'move', 'delete', 'comment', 'listCreate', 'listEdit', 'listMove', 'listDelete'];
 
 const validate = (roles) =>
   Array.isArray(roles) &&
@@ -10,7 +10,7 @@ const validate = (roles) =>
       role.name.trim().length > 0 &&
       role.name.length <= 200 &&
       (role.id === undefined || /^[0-9]+$/.test(role.id)) &&
-      (role.columnLimit === null || (Number.isSafeInteger(role.columnLimit) && role.columnLimit > 0 && role.columnLimit <= 2147483647)) &&
+      (role.description === undefined || (typeof role.description === 'string' && role.description.length <= 2000)) &&
       role.permissions &&
       permissions.every((key) => typeof role.permissions[key] === 'boolean') &&
       Object.keys(role.permissions).every((key) => permissions.includes(key)),
@@ -18,19 +18,21 @@ const validate = (roles) =>
 
 const list = async () => {
   const roles = await BoardRole.find().sort('name ASC');
-  return Promise.all(roles.map(async (role) => ({ ...role, assignmentCount: await BoardMembership.count({ roleId: role.id }) })));
+  return Promise.all(
+    roles.map(async (role) => ({ ...role, assignmentCount: await BoardMembership.count(role.builtinKey ? { or: [{ roleId: role.id }, { roleId: null, role: role.builtinKey }] } : { roleId: role.id }) })),
+  );
 };
 
 const assignmentValues = async (roleId) => {
-  if (!roleId) return { roleId: null, rolePermissions: null, columnLimit: null };
+  if (!roleId) return { roleId: null, rolePermissions: null };
   const role = await BoardRole.findOne(roleId);
   if (!role) throw { notEnoughRights: 'Not enough rights' };
 
-  return { roleId: role.id, role: 'editor', rolePermissions: role.permissions, columnLimit: role.columnLimit };
+  return { roleId: role.id, role: role.builtinKey || 'editor', rolePermissions: role.permissions };
 };
 
 const persistRole = async (role, currentUser, connection) => {
-  const values = { name: role.name.trim(), permissions: role.permissions, columnLimit: role.columnLimit, updatedById: currentUser.id };
+  const values = { name: role.name.trim(), permissions: role.permissions, description: (role.description || '').trim(), updatedById: currentUser.id };
   if (!role.id)
     return BoardRole.create({ ...values, createdById: currentUser.id })
       .usingConnection(connection)
@@ -38,7 +40,7 @@ const persistRole = async (role, currentUser, connection) => {
   const updated = await BoardRole.updateOne(role.id).set(values).usingConnection(connection);
   if (!updated) throw { insufficientPermissions: 'Unknown role' };
 
-  await BoardMembership.update({ roleId: updated.id }).set({ rolePermissions: updated.permissions, columnLimit: updated.columnLimit }).usingConnection(connection);
+  await BoardMembership.update({ roleId: updated.id }).set({ rolePermissions: updated.permissions }).usingConnection(connection);
   return updated;
 };
 
@@ -48,6 +50,7 @@ const persistRoles = async (roles, currentUser) => {
   await sails.getDatastore().transaction(async (connection) => {
     await Promise.all(
       removed.map(async (role) => {
+        if (role.builtinKey) throw { insufficientPermissions: 'Built-in roles cannot be deleted' };
         if (await BoardMembership.count({ roleId: role.id }).usingConnection(connection)) throw { insufficientPermissions: 'Role is in use' };
         await BoardRole.destroyOne(role.id).usingConnection(connection);
       }),
@@ -64,7 +67,7 @@ const save = async (roles, currentUser) => {
     throw error;
   }
 
-  const memberships = await BoardMembership.find({ roleId: { '!=': null } });
+  const memberships = await BoardMembership.find();
   memberships.forEach((item) => sails.sockets.broadcast(`board:${item.boardId}`, 'boardMembershipUpdate', { item }));
 };
 

@@ -68,8 +68,7 @@ const makeMapStateToProps = () => {
     const boardMemberships = selectors.selectMembershipsForCurrentBoard(state);
     const { listViewStyle, listViewColumnVisibility, listViewFitScreen, listViewItemsPerPage, showFullDueDates, selfAssignBySpacebar, rightClickContextMenu } = selectors.selectCurrentUserPrefs(state);
     const currentCardIndex = filteredCards.findIndex((card) => card.id === currentCardId);
-    const currentUserMembership = selectors.selectCurrentUserMembershipForCurrentBoard(state);
-    const isCurrentUserEditor = !!currentUserMembership && selectors.selectCurrentUser(state).isAdmin;
+    const isCurrentUserEditor = selectors.selectCanManageLists(state, 'listCreate');
     const { preferredDetailsFont } = selectors.selectCurrentUserPrefs(state);
     const pathname = selectors.selectPathname(state);
     const currentUserId = selectors.selectCurrentUserId(state);

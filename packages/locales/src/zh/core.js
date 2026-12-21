@@ -1,6 +1,13 @@
 export default {
   translation: {
     common: {
+      addRole: 'Add role',
+      allColumns: 'All columns',
+      availableColumns: 'Available columns (N)',
+      roleDescription: 'Role description',
+      roles: 'Roles',
+      saveChanges: 'Save changes',
+
       about: '关于 4ga Boards',
       aboutShort: '关于',
       account: '账号',

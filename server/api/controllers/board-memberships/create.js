@@ -8,6 +8,7 @@ const Errors = {
 
 module.exports = {
   inputs: {
+    columnLimit: { type: 'number', allowNull: true, custom: (value) => value === null || (Number.isInteger(value) && value > 0 && value <= 2147483647) },
     roleId: { type: 'string', regex: /^[0-9]+$/, allowNull: true },
     boardId: {
       type: 'string',
@@ -53,7 +54,7 @@ module.exports = {
       throw Errors.USER_NOT_FOUND;
     }
 
-    const values = _.pick(inputs, ['role', 'canComment']);
+    const values = _.pick(inputs, ['role', 'columnLimit', 'canComment']);
 
     if (inputs.roleId !== undefined || inputs.role !== undefined) Object.assign(values, await assignmentValues(inputs.roleId));
 

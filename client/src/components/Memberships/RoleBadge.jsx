@@ -10,13 +10,15 @@ import * as s from './RoleBadge.module.scss';
 
 const RoleBadge = React.memo(({ role, roleId, className }) => {
   const [t] = useTranslation();
-  const customRole = useSelector((state) => selectors.selectCoreSettings(state).boardRoles?.find((item) => item.id === roleId));
+  const customRole = useSelector((state) => selectors.selectCoreSettings(state).boardRoles?.find((item) => (roleId ? item.id === roleId : item.builtinKey === role)));
 
   if (!role) {
     return null;
   }
 
-  return <span className={clsx(s.wrapper, s[role], className)}>{customRole ? customRole.name : t(`common.${role}`, { defaultValue: role })}</span>;
+  const name = customRole?.name || `common.${role}`;
+  const label = name.startsWith('common.') ? t(name, { defaultValue: role }) : name;
+  return <span className={clsx(s.wrapper, s[role], className)}>{label}</span>;
 });
 
 RoleBadge.propTypes = {
