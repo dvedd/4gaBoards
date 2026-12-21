@@ -35,7 +35,7 @@ module.exports = {
       throw Errors.CARD_NOT_FOUND;
     }
 
-    if (currentMembership.role !== BoardMembership.Roles.EDITOR) {
+    if (!(await sails.helpers.boardMemberships.can.with({ membership: currentMembership, permission: 'edit', listId: card.listId }))) {
       throw Errors.NOT_ENOUGH_RIGHTS;
     }
 

@@ -131,12 +131,14 @@ export function* handleBoardMembershipCreate(boardMembership) {
 }
 
 export function* updateBoardMembership(id, data) {
+  const previous = yield select(selectors.selectBoardMembershipById, id);
   yield put(actions.updateBoardMembership(id, data));
 
   let boardMembership;
   try {
     ({ item: boardMembership } = yield call(request, api.updateBoardMembership, id, data));
   } catch (error) {
+    yield put(actions.updateBoardMembership.success(previous));
     yield put(actions.updateBoardMembership.failure(id, error));
     return;
   }

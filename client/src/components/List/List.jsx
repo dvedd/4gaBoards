@@ -41,6 +41,8 @@ const List = React.memo(
     boardLabels,
     boardMemberships,
     canEdit,
+    canCreate,
+    canMove,
     createdAt,
     createdBy,
     updatedAt,
@@ -191,7 +193,7 @@ const List = React.memo(
       const cardTarget = (element, endIndex) =>
         dropTargetForElements({
           element,
-          canDrop: ({ source }) => isPersisted && source.data.type === DroppableTypes.CARD,
+          canDrop: ({ source }) => isPersisted && canMove && source.data.type === DroppableTypes.CARD,
           getData: () => ({ type: DroppableTypes.CARD, listId: id, endIndex }),
         });
 
@@ -239,7 +241,7 @@ const List = React.memo(
       cleanups.push(cardTarget(innerWrapper, cardsCount));
 
       return combine(...cleanups);
-    }, [id, index, isPersisted, canEdit, isCollapsed, cardsCount, filteredCardsCount, key]);
+    }, [id, index, isPersisted, canEdit, canMove, isCollapsed, cardsCount, filteredCardsCount, key]);
 
     useEffect(() => {
       // Vertical auto scroll of the cards while dragging a card - only for scrollable lists
@@ -287,18 +289,18 @@ const List = React.memo(
 
     const cardsNode = (
       <div className={s.cards}>
-        {canEdit && addCardAtTop && <CardAdd isOpen={isAddCardOpen} onCreate={handleCardCreate} onClose={handleAddCardClose} boardLabels={boardLabels} boardMemberships={boardMemberships} />}
+        {canCreate && addCardAtTop && <CardAdd isOpen={isAddCardOpen} onCreate={handleCardCreate} onClose={handleAddCardClose} boardLabels={boardLabels} boardMemberships={boardMemberships} />}
         {filteredCardIds.map((cardId, cardIndex) => (
           <CardContainer key={cardId} id={cardId} index={cardIndex} />
         ))}
         {cardPlaceholderHeight !== null && <div style={{ height: cardPlaceholderHeight + CARD_PLACEHOLDER_MARGIN }} />}
-        {canEdit && !addCardAtTop && <CardAdd isOpen={isAddCardOpen} onCreate={handleCardCreate} onClose={handleAddCardClose} boardLabels={boardLabels} boardMemberships={boardMemberships} />}
+        {canCreate && !addCardAtTop && <CardAdd isOpen={isAddCardOpen} onCreate={handleCardCreate} onClose={handleAddCardClose} boardLabels={boardLabels} boardMemberships={boardMemberships} />}
       </div>
     );
 
     const addCardNode = (
       <div ref={addCardDropRef}>
-        {!isAddCardOpen && canEdit && (
+        {!isAddCardOpen && canCreate && (
           <Button variant={ButtonVariant.Icon} title={t('common.addCard')} onClick={handleAddCardClick} className={s.addCardButton} disabled={!isPersisted}>
             <Icon type={IconType.PlusMath} size={IconSize.Size13} className={s.addCardButtonIcon} />
             <span className={s.addCardButtonText}>{t('common.addCard')}</span>
@@ -385,6 +387,7 @@ const List = React.memo(
                     mailServiceAvailable={mailServiceAvailable}
                     mailServiceInboundEmail={mailServiceInboundEmail}
                     canEdit={canEdit}
+                    canCreate={canCreate}
                     isCompleted={isCompleted}
                     onNameEdit={handleNameEdit}
                     onCardAdd={handleCardAdd}
@@ -432,6 +435,8 @@ List.propTypes = {
   boardLabels: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
   boardMemberships: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
   canEdit: PropTypes.bool.isRequired,
+  canCreate: PropTypes.bool.isRequired,
+  canMove: PropTypes.bool.isRequired,
   createdAt: PropTypes.instanceOf(Date),
   createdBy: PropTypes.object, // eslint-disable-line react/forbid-prop-types
   updatedAt: PropTypes.instanceOf(Date),

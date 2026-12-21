@@ -77,6 +77,9 @@ const CardModal = React.memo(
     boardAndTaskMemberships,
     boardLabels,
     canEdit,
+    canMove,
+    canCreate,
+    canDelete,
     canEditCommentActivities,
     canEditAllCommentActivities,
     commentMode,
@@ -95,7 +98,6 @@ const CardModal = React.memo(
     onUpdate,
     onCardMentionCreate,
     onCommentMentionCreate,
-    onMarkCompleted,
     onMove,
     onTransfer,
     onDuplicate,
@@ -299,11 +301,24 @@ const CardModal = React.memo(
       onClose();
     }, [onClose]);
 
+    useEffect(() => {
+      const handleEscape = (event) => {
+        if (event.key !== 'Escape' || event.defaultPrevented || isGalleryOpened.current) return;
+        if (document.querySelector('[role="dialog"], [data-floating-ui-portal]')) return;
+        if (event.target.closest('input, textarea, [contenteditable="true"]')) return;
+        event.preventDefault();
+        handleClose();
+      };
+
+      document.addEventListener('keydown', handleEscape, true);
+      return () => document.removeEventListener('keydown', handleEscape, true);
+    }, [handleClose]);
+
     const handleDropdownClick = useCallback(() => {
-      if (canEdit) {
+      if (canMove) {
         dropdown.current?.open();
       }
-    }, [canEdit]);
+    }, [canMove]);
 
     const handleDescButtonClick = useCallback(() => {
       if (!descShown) {
@@ -330,10 +345,6 @@ const CardModal = React.memo(
       setIsDescOpened(false);
       setUnsavedDesc(false);
     }, []);
-
-    const handleToggleMarkAsCompleted = useCallback(() => {
-      onMarkCompleted(!isCompleted);
-    }, [onMarkCompleted, isCompleted]);
 
     // eslint-disable-next-line consistent-return
     useEffect(() => {
@@ -400,12 +411,7 @@ const CardModal = React.memo(
               </div>
             </NameField>
           </div>
-          {canEdit && (
-            <Button variant={ButtonVariant.Icon} title={isCompleted ? t('common.markAsNotDone') : t('common.markAsDone')} onClick={handleToggleMarkAsCompleted}>
-              <Icon type={isCompleted ? IconType.Reset : IconType.Check} size={IconSize.Size14} />
-            </Button>
-          )}
-          {canEdit && isCompleted && (
+          {canDelete && isCompleted && (
             <DeletePopup
               title={t('common.deleteCard', { context: 'title' })}
               content={t('common.areYouSureYouWantToDeleteThisCard')}
@@ -439,6 +445,9 @@ const CardModal = React.memo(
             currentLabelIds={labels.map((label) => label.id)}
             url={url}
             canEdit={canEdit}
+            canMove={canMove}
+            canCreate={canCreate}
+            canDelete={canDelete}
             createdAt={createdAt}
             createdBy={createdBy}
             updatedAt={updatedAt}
@@ -449,7 +458,6 @@ const CardModal = React.memo(
             onActivitiesFetch={onActivitiesFetch}
             onNameEdit={handleNameEdit}
             onUpdate={onUpdate}
-            onMarkCompleted={onMarkCompleted}
             onMove={onMove}
             onTransfer={onTransfer}
             onDuplicate={onDuplicate}
@@ -486,7 +494,8 @@ const CardModal = React.memo(
             placeholder={selectedListName || ''}
             defaultItem={selectedList}
             isSearchable
-            onChange={(list) => onMove(list.id)}
+            onChange={(list) => canMove && onMove(list.id)}
+            disabled={!canMove}
             selectFirstOnSearch
             translateI18nKeys
             dropdownMenuClassName={s.dropdownMenu}
@@ -986,6 +995,9 @@ CardModal.propTypes = {
   boardAndTaskMemberships: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
   boardLabels: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
   canEdit: PropTypes.bool.isRequired,
+  canMove: PropTypes.bool.isRequired,
+  canCreate: PropTypes.bool.isRequired,
+  canDelete: PropTypes.bool.isRequired,
   canEditCommentActivities: PropTypes.bool.isRequired,
   canEditAllCommentActivities: PropTypes.bool.isRequired,
   commentMode: PropTypes.string.isRequired,
@@ -1004,7 +1016,6 @@ CardModal.propTypes = {
   onUpdate: PropTypes.func.isRequired,
   onCardMentionCreate: PropTypes.func.isRequired,
   onCommentMentionCreate: PropTypes.func.isRequired,
-  onMarkCompleted: PropTypes.func.isRequired,
   onMove: PropTypes.func.isRequired,
   onTransfer: PropTypes.func.isRequired,
   onDuplicate: PropTypes.func.isRequired,

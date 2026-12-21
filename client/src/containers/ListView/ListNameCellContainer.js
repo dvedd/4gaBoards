@@ -2,7 +2,6 @@ import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 
 import ListNameCell from '../../components/Board/ListView/ListNameCell';
-import { BoardMembershipRoles } from '../../constants/Enums';
 import entryActions from '../../entry-actions';
 import selectors from '../../selectors';
 
@@ -10,8 +9,7 @@ const mapStateToProps = (state, { id }) => {
   const { projectId, boardId } = selectors.selectPath(state);
   const { listId } = selectors.selectCardById(state, id);
   const allProjectsToLists = selectors.selectProjectsToListsForCurrentUser(state);
-  const currentUserMembership = selectors.selectCurrentUserMembershipForCurrentBoard(state);
-  const isCurrentUserEditor = !!currentUserMembership && currentUserMembership.role === BoardMembershipRoles.EDITOR;
+  const isCurrentUserEditor = selectors.selectCanForCard(state, id, 'move');
 
   return {
     projectId,

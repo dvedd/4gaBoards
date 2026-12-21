@@ -1,3 +1,4 @@
+const boardRoles = require('../../../utils/board-roles');
 const { getRequestPublicUrl } = require('../../../utils/public-urls');
 
 const Errors = {
@@ -7,6 +8,7 @@ const Errors = {
 
 module.exports = {
   inputs: {
+    boardRoles: { type: 'json', custom: boardRoles.validate },
     registrationEnabled: {
       type: 'boolean',
     },
@@ -49,6 +51,8 @@ module.exports = {
     if (!core) {
       throw Errors.CORE_NOT_FOUND;
     }
+    if (inputs.boardRoles !== undefined) await boardRoles.save(inputs.boardRoles, currentUser);
+
     const values = _.pick(inputs, ['registrationEnabled', 'localRegistrationEnabled', 'ssoRegistrationEnabled', 'projectCreationAllEnabled', 'syncSsoDataOnAuth', 'syncSsoAdminOnAuth']);
 
     if (inputs.allowedRegisterDomains !== undefined) {
@@ -64,6 +68,7 @@ module.exports = {
     const prevCore = { ...core };
     core = await Core.updateOne({ id: 0 }).set({ updatedById: currentUser.id, ...values });
     const coreItem = {
+      boardRoles: await boardRoles.list(),
       id: core.id,
       ssoRegistrationEnabled: core.ssoRegistrationEnabled,
       localRegistrationEnabled: core.localRegistrationEnabled,

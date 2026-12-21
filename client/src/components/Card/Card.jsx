@@ -68,6 +68,9 @@ const Card = React.memo(
     lastActivityId,
     closestDueDate,
     canEdit,
+    canMove,
+    canCreate,
+    canDelete,
     createdAt,
     createdBy,
     updatedAt,
@@ -83,7 +86,6 @@ const Card = React.memo(
     onTransfer,
     onDuplicate,
     onDelete,
-    onMarkCompleted,
     onUserAdd,
     onUserRemove,
     onUserEmailLookup,
@@ -183,7 +185,7 @@ const Card = React.memo(
       return combine(
         draggable({
           element: wrapper,
-          canDrag: () => isPersisted && canEdit && !isNameEditing,
+          canDrag: () => isPersisted && canMove && !isNameEditing,
           getInitialData: ({ input }) => ({
             ...data,
             height: card.offsetHeight,
@@ -199,7 +201,7 @@ const Card = React.memo(
         firefoxDndFix(wrapper),
         dropTargetForElements({
           element: wrapper,
-          canDrop: ({ source }) => source.data.type === DroppableTypes.CARD,
+          canDrop: ({ source }) => canMove && source.data.type === DroppableTypes.CARD,
           getData: ({ input, element: targetElement }) =>
             attachClosestEdge(data, {
               input,
@@ -208,7 +210,7 @@ const Card = React.memo(
             }),
         }),
       );
-    }, [id, listId, index, isPersisted, canEdit, key, isNameEditing]);
+    }, [id, listId, index, isPersisted, canMove, key, isNameEditing]);
 
     useUserDropTarget(cardRef, {
       cardId: id,
@@ -497,6 +499,9 @@ const Card = React.memo(
                   currentLabelIds={labels.map((label) => label.id)}
                   url={url}
                   canEdit={canEdit}
+                  canMove={canMove}
+                  canCreate={canCreate}
+                  canDelete={canDelete}
                   createdAt={createdAt}
                   createdBy={createdBy}
                   updatedAt={updatedAt}
@@ -507,7 +512,6 @@ const Card = React.memo(
                   onActivitiesFetch={onActivitiesFetch}
                   onNameEdit={handleNameEdit}
                   onUpdate={onUpdate}
-                  onMarkCompleted={onMarkCompleted}
                   onMove={onMove}
                   onTransfer={onTransfer}
                   onDuplicate={onDuplicate}
@@ -573,6 +577,9 @@ Card.propTypes = {
   lastActivityId: PropTypes.string,
   closestDueDate: PropTypes.instanceOf(Date),
   canEdit: PropTypes.bool.isRequired,
+  canMove: PropTypes.bool.isRequired,
+  canCreate: PropTypes.bool.isRequired,
+  canDelete: PropTypes.bool.isRequired,
   createdAt: PropTypes.instanceOf(Date),
   createdBy: PropTypes.object, // eslint-disable-line react/forbid-prop-types
   updatedAt: PropTypes.instanceOf(Date),
@@ -584,7 +591,6 @@ Card.propTypes = {
   rightClickContextMenu: PropTypes.bool.isRequired,
   cardNameEditMode: PropTypes.oneOf(Object.values(CardNameEditModes)),
   onUpdate: PropTypes.func.isRequired,
-  onMarkCompleted: PropTypes.func.isRequired,
   onMove: PropTypes.func.isRequired,
   onTransfer: PropTypes.func.isRequired,
   onDuplicate: PropTypes.func.isRequired,

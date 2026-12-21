@@ -6,10 +6,10 @@ import pick from 'lodash/pick';
 import PropTypes from 'prop-types';
 
 import Paths from '../../constants/Paths';
+import MembershipPermissionsSelectStep from '../../containers/MembershipPermissionsSelectStepContainer';
 import BoardActionsPopup from '../BoardActionsPopup';
 import CardSearch from '../CardSearch';
 import ConnectionsPopup from '../ConnectionsPopup';
-import MembershipPermissionsSelectStep from '../MembershipPermissionsSelectStep';
 import Memberships from '../Memberships';
 import { Icon, IconType, IconSize, Button, ButtonVariant } from '../Utils';
 import Filters from './Filters';

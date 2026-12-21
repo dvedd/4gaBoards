@@ -47,7 +47,7 @@ module.exports = {
       throw Errors.BOARD_NOT_FOUND; // Forbidden
     }
 
-    if (boardMembership.role !== BoardMembership.Roles.EDITOR) {
+    if (!currentUser.isAdmin) {
       throw Errors.NOT_ENOUGH_RIGHTS;
     }
 

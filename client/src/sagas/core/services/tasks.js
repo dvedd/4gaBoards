@@ -5,6 +5,7 @@ import api from '../../../api';
 import selectors from '../../../selectors';
 import { createLocalId } from '../../../utils/local-id';
 import request from '../request';
+import { fetchBoard } from './boards';
 import { addUserToTask } from './users';
 
 export function* createTask(cardId, data) {
@@ -51,6 +52,7 @@ export function* handleTaskCreate(task) {
 }
 
 export function* updateTask(id, data) {
+  const { boardId } = yield select(selectors.selectPath);
   const { userIds, ...restData } = data;
 
   yield put(actions.updateTask(id, restData));
@@ -60,6 +62,7 @@ export function* updateTask(id, data) {
     ({ item: task } = yield call(request, api.updateTask, id, restData));
   } catch (error) {
     yield put(actions.updateTask.failure(id, error));
+    yield call(fetchBoard, boardId);
     return;
   }
 
@@ -107,6 +110,7 @@ export function* moveTask(id, index) {
 }
 
 export function* deleteTask(id) {
+  const { boardId } = yield select(selectors.selectPath);
   yield put(actions.deleteTask(id));
 
   let task;
@@ -114,6 +118,7 @@ export function* deleteTask(id) {
     ({ item: task } = yield call(request, api.deleteTask, id));
   } catch (error) {
     yield put(actions.deleteTask.failure(id, error));
+    yield call(fetchBoard, boardId);
     return;
   }
 

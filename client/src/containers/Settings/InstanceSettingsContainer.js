@@ -8,6 +8,7 @@ import selectors from '../../selectors';
 const mapStateToProps = (state) => {
   const {
     registrationEnabled,
+    boardRoles,
     localRegistrationEnabled,
     ssoRegistrationEnabled,
     projectCreationAllEnabled,
@@ -27,6 +28,7 @@ const mapStateToProps = (state) => {
 
   return {
     registrationEnabled,
+    boardRoles,
     localRegistrationEnabled,
     ssoRegistrationEnabled,
     projectCreationAllEnabled,
@@ -48,6 +50,7 @@ const mapStateToProps = (state) => {
 const mapDispatchToProps = (dispatch) =>
   bindActionCreators(
     {
+      onCoreSettingsFetch: entryActions.fetchCoreSettings,
       onCoreSettingsUpdate: entryActions.updateCoreSettings,
       onActivitiesFetch: entryActions.fetchInstanceActivities,
     },

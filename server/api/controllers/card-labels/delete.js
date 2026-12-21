@@ -27,7 +27,7 @@ module.exports = {
   async fn(inputs) {
     const { currentUser } = this.req;
 
-    const { board } = await sails.helpers.cards.getProjectPath(inputs.cardId).intercept('pathNotFound', () => Errors.CARD_NOT_FOUND);
+    const { board, card } = await sails.helpers.cards.getProjectPath(inputs.cardId).intercept('pathNotFound', () => Errors.CARD_NOT_FOUND);
 
     const boardMembership = await BoardMembership.findOne({
       boardId: board.id,
@@ -38,7 +38,7 @@ module.exports = {
       throw Errors.CARD_NOT_FOUND; // Forbidden
     }
 
-    if (boardMembership.role !== BoardMembership.Roles.EDITOR) {
+    if (!(await sails.helpers.boardMemberships.can.with({ membership: boardMembership, permission: 'edit', listId: card.listId }))) {
       throw Errors.NOT_ENOUGH_RIGHTS;
     }
 

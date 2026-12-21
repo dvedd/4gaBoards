@@ -94,6 +94,10 @@ export default class extends BaseModel {
         Attachment.upsert(payload.attachment);
 
         break;
+      case ActionTypes.ATTACHMENT_CREATE__FAILURE:
+        Attachment.withId(payload.localId)?.delete();
+
+        break;
       case ActionTypes.ATTACHMENT_CREATE__SUCCESS:
         Attachment.withId(payload.localId).delete();
         Attachment.upsert(payload.attachment);

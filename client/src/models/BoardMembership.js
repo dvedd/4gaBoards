@@ -9,6 +9,9 @@ export default class extends BaseModel {
   static fields = {
     id: attr(),
     role: attr(),
+    roleId: attr(),
+    rolePermissions: attr(),
+    columnLimit: attr(),
     canComment: attr(),
     isSubscribed: attr(),
     hideCompletedLists: attr(),

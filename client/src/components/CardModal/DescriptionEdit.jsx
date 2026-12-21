@@ -93,6 +93,8 @@ const DescriptionEdit = React.forwardRef(
     const handleEditorKeyDown = useCallback(
       (e) => {
         if (e.key === 'Escape') {
+          e.stopPropagation();
+          e.preventDefault();
           discard();
         } else if (e.ctrlKey && e.key === 'Enter') {
           handleSubmit();

@@ -44,7 +44,12 @@ module.exports = {
       throw Errors.LABEL_NOT_FOUND; // Forbidden
     }
 
-    if (boardMembership.role !== BoardMembership.Roles.EDITOR) {
+    const links = await CardLabel.find({ labelId: label.id });
+    const linkedCards = await Card.find({ id: links.map((link) => link.cardId) });
+    const allowed = await Promise.all(linkedCards.map((card) => sails.helpers.boardMemberships.can.with({ membership: boardMembership, permission: 'edit', listId: card.listId })));
+    if (allowed.includes(false)) throw Errors.NOT_ENOUGH_RIGHTS;
+
+    if (!(await sails.helpers.boardMemberships.can.with({ membership: boardMembership, permission: 'edit' }))) {
       throw Errors.NOT_ENOUGH_RIGHTS;
     }
 

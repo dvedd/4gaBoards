@@ -37,6 +37,7 @@ const SidebarProject = React.memo(
     boardRefs,
     rightClickContextMenu,
     onProjectUpdate,
+    onProjectDelete,
     onProjectMembershipUpdate,
     onBoardCreate,
     onBoardUpdate,
@@ -180,6 +181,7 @@ const SidebarProject = React.memo(
               templates={boardTemplates}
               isProjectManager={isProjectManager}
               onUpdate={(data) => onProjectUpdate(id, data)}
+              onDelete={onProjectDelete}
               onBoardCreate={onBoardCreate}
               onTemplateUpdate={onBoardTemplateUpdate}
               onTemplateDelete={onBoardTemplateDelete}
@@ -249,6 +251,7 @@ SidebarProject.propTypes = {
   boardRefs: PropTypes.object.isRequired, // eslint-disable-line react/forbid-prop-types
   rightClickContextMenu: PropTypes.bool.isRequired,
   onProjectUpdate: PropTypes.func.isRequired,
+  onProjectDelete: PropTypes.func.isRequired,
   onProjectMembershipUpdate: PropTypes.func.isRequired,
   onBoardCreate: PropTypes.func.isRequired,
   onBoardUpdate: PropTypes.func.isRequired,

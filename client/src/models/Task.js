@@ -164,6 +164,10 @@ export default class extends BaseModel {
         Task.upsert(payload.task);
 
         break;
+      case ActionTypes.TASK_CREATE__FAILURE:
+        Task.withId(payload.localId)?.delete();
+
+        break;
       case ActionTypes.TASK_CREATE__SUCCESS:
         Task.withId(payload.localId).delete();
         Task.upsert(payload.task);

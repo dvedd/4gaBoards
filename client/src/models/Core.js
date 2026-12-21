@@ -17,6 +17,7 @@ export default class extends BaseModel {
 
   static fields = {
     id: attr(),
+    boardRoles: attr(),
     registrationEnabled: attr(),
     localRegistrationEnabled: attr(),
     ssoRegistrationEnabled: attr(),

@@ -5,6 +5,7 @@ import api from '../../../api';
 import selectors from '../../../selectors';
 import { createLocalId } from '../../../utils/local-id';
 import request from '../request';
+import { fetchBoard } from './boards';
 import { addLabelToCard } from './labels';
 import { goToBoard, goToCard } from './router';
 import { addUserToCard } from './users';
@@ -75,6 +76,7 @@ export function* createCardMention(id, userId) {
 }
 
 export function* updateCard(id, data) {
+  const previous = yield select(selectors.selectCardById, id);
   yield put(actions.updateCard(id, data));
 
   let card;
@@ -82,6 +84,7 @@ export function* updateCard(id, data) {
   try {
     ({ item: card, included: { tasks } = {} } = yield call(request, api.updateCard, id, data));
   } catch (error) {
+    yield put(actions.updateCard.success(previous));
     yield put(actions.updateCard.failure(id, error));
     return;
   }
@@ -101,30 +104,6 @@ export function* updateCurrentCard(data) {
 // TODO: handle card transfer
 export function* handleCardUpdate(card) {
   yield put(actions.handleCardUpdate(card));
-}
-
-export function* markCardCompleted(id, isCompleted) {
-  yield put(actions.updateCard(id, { isCompleted }));
-
-  let card;
-  let tasks;
-  try {
-    ({ item: card, included: { tasks } = {} } = yield call(request, api.markCardCompleted, id, isCompleted));
-  } catch (error) {
-    yield put(actions.updateCard.failure(id, error));
-    return;
-  }
-
-  yield put(actions.updateCard.success(card));
-  if (tasks) {
-    yield all(tasks.map((task) => put(actions.handleTaskUpdate(task))));
-  }
-}
-
-export function* markCurrentCardCompleted(isCompleted) {
-  const { cardId } = yield select(selectors.selectPath);
-
-  yield call(markCardCompleted, cardId, isCompleted);
 }
 
 export function* moveCard(id, listId, index) {
@@ -198,6 +177,7 @@ export function* handleCardDuplicate(card) {
 }
 
 export function* deleteCard(id) {
+  const previous = yield select(selectors.selectCardById, id);
   const { cardId, boardId } = yield select(selectors.selectPath);
 
   if (id === cardId) {
@@ -211,6 +191,7 @@ export function* deleteCard(id) {
     ({ item: card } = yield call(request, api.deleteCard, id));
   } catch (error) {
     yield put(actions.deleteCard.failure(id, error));
+    yield call(fetchBoard, previous.boardId);
     return;
   }
 
@@ -241,8 +222,6 @@ export default {
   updateCard,
   updateCurrentCard,
   handleCardUpdate,
-  markCardCompleted,
-  markCurrentCardCompleted,
   moveCard,
   moveCurrentCard,
   transferCard,

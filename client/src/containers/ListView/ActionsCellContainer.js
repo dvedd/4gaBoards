@@ -2,7 +2,6 @@ import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 
 import ActionsCell from '../../components/Board/ListView/ActionsCell';
-import { BoardMembershipRoles } from '../../constants/Enums';
 import entryActions from '../../entry-actions';
 import selectors from '../../selectors';
 
@@ -26,8 +25,7 @@ const makeMapStateToProps = () => {
     const users = selectUsersByCardId(state, id);
     const labels = selectLabelsByCardId(state, id);
 
-    const currentUserMembership = selectors.selectCurrentUserMembershipForCurrentBoard(state);
-    const isCurrentUserEditor = !!currentUserMembership && currentUserMembership.role === BoardMembershipRoles.EDITOR;
+    const isCurrentUserEditor = selectors.selectCanForCard(state, id);
 
     return {
       name,
@@ -50,6 +48,9 @@ const makeMapStateToProps = () => {
       isAllActivitiesFetched,
       lastActivityId,
       canEdit: isCurrentUserEditor,
+      canMove: selectors.selectCanForCard(state, id, 'move'),
+      canCreate: selectors.selectCanForCard(state, id, 'create'),
+      canDelete: selectors.selectCanForCard(state, id, 'delete'),
       createdAt,
       createdBy,
       updatedAt,
@@ -62,7 +63,6 @@ const mapDispatchToProps = (dispatch, { id }) =>
   bindActionCreators(
     {
       onUpdate: (data) => entryActions.updateCard(id, data),
-      onMarkCompleted: (isCompleted) => entryActions.markCardCompleted(id, isCompleted),
       onMove: (listId, index) => entryActions.moveCard(id, listId, index),
       onTransfer: (boardId, listId) => entryActions.transferCard(id, boardId, listId),
       onDuplicate: () => entryActions.duplicateCard(id),

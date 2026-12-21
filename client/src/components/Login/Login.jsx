@@ -4,7 +4,7 @@ import clsx from 'clsx';
 import PropTypes from 'prop-types';
 import isEmail from 'validator/lib/isEmail';
 
-import logo from '../../assets/images/4gaboardsLogo1024w-white.png';
+import logo from '../../assets/images/partner-wordmark.png';
 import { SsoTypes } from '../../constants/Enums';
 import { useForm } from '../../hooks';
 import { useDidUpdate, usePrevious, useToggle } from '../../lib/hooks';

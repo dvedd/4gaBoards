@@ -68,7 +68,6 @@ const ListView = React.memo(
     filteredCards,
     isGithubConnected,
     githubRepo,
-    lists,
     boardLabels,
     boardMemberships,
     listViewStyle,
@@ -80,6 +79,8 @@ const ListView = React.memo(
     rightClickContextMenu,
     currentCardIndex,
     canEdit,
+    canCreate,
+    createLists,
     currentUserId,
     preferredDetailsFont,
     pathname,
@@ -563,20 +564,24 @@ const ListView = React.memo(
             onResetColumnVisibility={handleResetColumnVisibilityClick}
             onUserPrefsUpdate={onUserPrefsUpdate}
           >
-            {canEdit && (
+            {(canEdit || canCreate) && (
               <div className={s.paginationButtonsWrapper}>
-                <ListAddPopup onCreate={onListCreate} offset={5} position="top" wrapperClassName={s.popupWrapper}>
-                  <Button variant={ButtonVariant.DefaultBorder} title={t('common.addList', { context: 'title' })} className={s.paginationButton}>
-                    <Icon type={IconType.PlusMath} size={IconSize.Size13} className={s.paginationButtonIcon} />
-                    <span className={s.paginationButtonText}>{t('common.addList', { context: 'title' })}</span>
-                  </Button>
-                </ListAddPopup>
-                <CardAddPopup lists={lists} boardLabels={boardLabels} boardMemberships={boardMemberships} onCreate={onCardCreate} offset={5} position="top" wrapperClassName={s.popupWrapper}>
-                  <Button variant={ButtonVariant.DefaultBorder} title={t('common.addCard', { context: 'title' })} className={s.paginationButton}>
-                    <Icon type={IconType.PlusMath} size={IconSize.Size13} className={s.paginationButtonIcon} />
-                    <span className={s.paginationButtonText}>{t('common.addCard', { context: 'title' })}</span>
-                  </Button>
-                </CardAddPopup>
+                {canEdit && (
+                  <ListAddPopup onCreate={onListCreate} offset={5} position="top" wrapperClassName={s.popupWrapper}>
+                    <Button variant={ButtonVariant.DefaultBorder} title={t('common.addList', { context: 'title' })} className={s.paginationButton}>
+                      <Icon type={IconType.PlusMath} size={IconSize.Size13} className={s.paginationButtonIcon} />
+                      <span className={s.paginationButtonText}>{t('common.addList', { context: 'title' })}</span>
+                    </Button>
+                  </ListAddPopup>
+                )}
+                {canCreate && (
+                  <CardAddPopup lists={createLists} boardLabels={boardLabels} boardMemberships={boardMemberships} onCreate={onCardCreate} offset={5} position="top" wrapperClassName={s.popupWrapper}>
+                    <Button variant={ButtonVariant.DefaultBorder} title={t('common.addCard', { context: 'title' })} className={s.paginationButton}>
+                      <Icon type={IconType.PlusMath} size={IconSize.Size13} className={s.paginationButtonIcon} />
+                      <span className={s.paginationButtonText}>{t('common.addCard', { context: 'title' })}</span>
+                    </Button>
+                  </CardAddPopup>
+                )}
               </div>
             )}
           </Table.Pagination>
@@ -592,7 +597,6 @@ ListView.propTypes = {
   filteredCards: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
   isGithubConnected: PropTypes.bool.isRequired,
   githubRepo: PropTypes.string.isRequired,
-  lists: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
   boardLabels: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
   boardMemberships: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
   listViewStyle: PropTypes.string.isRequired,
@@ -604,6 +608,8 @@ ListView.propTypes = {
   rightClickContextMenu: PropTypes.bool.isRequired,
   currentCardIndex: PropTypes.number,
   canEdit: PropTypes.bool.isRequired,
+  canCreate: PropTypes.bool.isRequired,
+  createLists: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
   currentUserId: PropTypes.string.isRequired,
   preferredDetailsFont: PropTypes.string.isRequired,
   pathname: PropTypes.string.isRequired,

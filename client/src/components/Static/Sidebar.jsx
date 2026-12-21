@@ -46,6 +46,7 @@ const Sidebar = React.memo(
     rightClickContextMenu,
     onProjectCreate,
     onProjectUpdate,
+    onProjectDelete,
     onProjectMove,
     onBoardCreate,
     onBoardUpdate,
@@ -182,6 +183,7 @@ const Sidebar = React.memo(
         boardRefs={boardRefs}
         rightClickContextMenu={rightClickContextMenu}
         onProjectUpdate={onProjectUpdate}
+        onProjectDelete={onProjectDelete}
         onProjectMembershipUpdate={onProjectMembershipUpdate}
         onBoardCreate={onBoardCreate}
         onBoardUpdate={onBoardUpdate}
@@ -362,6 +364,7 @@ Sidebar.propTypes = {
   rightClickContextMenu: PropTypes.bool.isRequired,
   onProjectCreate: PropTypes.func.isRequired,
   onProjectUpdate: PropTypes.func.isRequired,
+  onProjectDelete: PropTypes.func.isRequired,
   onProjectMove: PropTypes.func.isRequired,
   onBoardCreate: PropTypes.func.isRequired,
   onBoardUpdate: PropTypes.func.isRequired,

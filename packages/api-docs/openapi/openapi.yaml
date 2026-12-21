@@ -415,6 +415,51 @@ paths:
                 syncSsoAdminOnAuth:
                   type: boolean
                 allowedRegisterDomains: {}
+                boardRoles:
+                  type: array
+                  description: Global custom board roles. Admin only. Replaces the complete collection; assigned roles cannot be removed. Changes apply to all assignments.
+                  items:
+                    type: object
+                    required:
+                      - name
+                      - permissions
+                      - columnLimit
+                    properties:
+                      id:
+                        type: string
+                        pattern: ^[0-9]+$
+                      name:
+                        type: string
+                        minLength: 1
+                        maxLength: 200
+                      permissions:
+                        type: object
+                        required:
+                          - create
+                          - edit
+                          - move
+                          - delete
+                          - comment
+                        additionalProperties: false
+                        properties:
+                          create:
+                            type: boolean
+                          edit:
+                            type: boolean
+                          move:
+                            type: boolean
+                          delete:
+                            type: boolean
+                          comment:
+                            type: boolean
+                      columnLimit:
+                        type: integer
+                        nullable: true
+                        minimum: 1
+                        maximum: 2147483647
+                      assignmentCount:
+                        type: integer
+                        readOnly: true
       responses:
         '200':
           description: Success
@@ -2065,6 +2110,11 @@ paths:
                   type: string
                 canComment:
                   type: boolean
+                roleId:
+                  type: string
+                  nullable: true
+                  pattern: ^[0-9]+$
+                  description: Global custom role ID. Null selects the supplied built-in role. Preferences-only updates preserve the existing role.
               required:
                 - userId
                 - role
@@ -2083,6 +2133,8 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '403':
+          $ref: '#/components/responses/Forbidden'
       security:
         - bearerAuth: []
         - clientId: []
@@ -2114,6 +2166,11 @@ paths:
                   type: boolean
                 hideCompletedLists:
                   type: boolean
+                roleId:
+                  type: string
+                  nullable: true
+                  pattern: ^[0-9]+$
+                  description: Global custom role ID. Null selects the supplied built-in role. Preferences-only updates preserve the existing role.
       responses:
         '200':
           description: Success
@@ -2383,6 +2440,7 @@ paths:
         - bearerAuth: []
         - clientId: []
           clientSecret: []
+      description: Column structure can only be modified by a system administrator with access to the board.
     delete:
       tags:
         - lists
@@ -2414,6 +2472,7 @@ paths:
         - bearerAuth: []
         - clientId: []
           clientSecret: []
+      description: Column structure can only be modified by a system administrator with access to the board.
   /api/lists/{listId}/cards:
     post:
       tags:
@@ -2676,48 +2735,6 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
-      security:
-        - bearerAuth: []
-        - clientId: []
-          clientSecret: []
-  /api/cards/{id}/mark-completed:
-    post:
-      tags:
-        - cards
-      summary: 'cards: mark completed'
-      operationId: cardsMarkCompleted
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-            pattern: ^[0-9]+$
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                isCompleted:
-                  type: boolean
-              required:
-                - isCompleted
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ItemEnvelope'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
       security:
         - bearerAuth: []
         - clientId: []

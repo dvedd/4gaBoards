@@ -30,12 +30,14 @@ const ActionsCell = React.memo(
     isAllActivitiesFetched,
     lastActivityId,
     canEdit,
+    canMove,
+    canCreate,
+    canDelete,
     createdAt,
     createdBy,
     updatedAt,
     updatedBy,
     onUpdate,
-    onMarkCompleted,
     onMove,
     onTransfer,
     onDuplicate,
@@ -94,6 +96,9 @@ const ActionsCell = React.memo(
           currentLabelIds={labels.map((label) => label.id)}
           url={url}
           canEdit={canEdit}
+          canMove={canMove}
+          canCreate={canCreate}
+          canDelete={canDelete}
           createdAt={createdAt}
           createdBy={createdBy}
           updatedAt={updatedAt}
@@ -104,7 +109,6 @@ const ActionsCell = React.memo(
           onActivitiesFetch={onActivitiesFetch}
           onNameEdit={handleNameEdit}
           onUpdate={onUpdate}
-          onMarkCompleted={onMarkCompleted}
           onMove={onMove}
           onTransfer={onTransfer}
           onDuplicate={onDuplicate}
@@ -156,12 +160,14 @@ ActionsCell.propTypes = {
   isAllActivitiesFetched: PropTypes.bool.isRequired,
   lastActivityId: PropTypes.string,
   canEdit: PropTypes.bool.isRequired,
+  canMove: PropTypes.bool.isRequired,
+  canCreate: PropTypes.bool.isRequired,
+  canDelete: PropTypes.bool.isRequired,
   createdAt: PropTypes.instanceOf(Date),
   createdBy: PropTypes.object, // eslint-disable-line react/forbid-prop-types
   updatedAt: PropTypes.instanceOf(Date),
   updatedBy: PropTypes.object, // eslint-disable-line react/forbid-prop-types
   onUpdate: PropTypes.func.isRequired,
-  onMarkCompleted: PropTypes.func.isRequired,
   onMove: PropTypes.func.isRequired,
   onTransfer: PropTypes.func.isRequired,
   onDuplicate: PropTypes.func.isRequired,

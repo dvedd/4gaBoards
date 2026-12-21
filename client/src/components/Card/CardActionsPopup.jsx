@@ -34,6 +34,9 @@ const CardActionsStep = React.memo(
     currentLabelIds,
     url,
     canEdit,
+    canMove,
+    canCreate,
+    canDelete,
     createdAt,
     createdBy,
     updatedAt,
@@ -57,7 +60,6 @@ const CardActionsStep = React.memo(
     onLabelUpdate,
     onLabelDelete,
     onActivitiesFetch,
-    onMarkCompleted,
     onClose,
   }) => {
     const [t] = useTranslation();
@@ -67,11 +69,6 @@ const CardActionsStep = React.memo(
       onNameEdit();
       onClose();
     }, [onNameEdit, onClose]);
-
-    const handleToggleCompletedClick = useCallback(() => {
-      onMarkCompleted(!card.isCompleted);
-      onClose();
-    }, [card.isCompleted, onMarkCompleted, onClose]);
 
     const handleUsersClick = useCallback(() => {
       openStep(StepTypes.USERS);
@@ -214,25 +211,17 @@ const CardActionsStep = React.memo(
 
     return (
       <>
-        {canEdit && (
-          <Button
-            variant={ButtonVariant.PopupContext}
-            content={card.isCompleted ? t('common.markAsNotDone') : t('common.markAsDone')}
-            icon={card.isCompleted ? IconType.Reset : IconType.Check}
-            onClick={handleToggleCompletedClick}
-          />
-        )}
         {canEdit && <Button variant={ButtonVariant.PopupContext} content={t('common.editName', { context: 'title' })} icon={IconType.Pencil} onClick={handleEditNameClick} />}
         {canEdit && <Button variant={ButtonVariant.PopupContext} content={t('common.editMembers', { context: 'title' })} icon={IconType.Users} onClick={handleUsersClick} />}
         {canEdit && <Button variant={ButtonVariant.PopupContext} content={t('common.editLabels', { context: 'title' })} icon={IconType.Label} onClick={handleLabelsClick} />}
         {canEdit && <Button variant={ButtonVariant.PopupContext} content={t('common.editDueDate', { context: 'title' })} icon={IconType.Calendar} onClick={handleEditDueDateClick} />}
         {canEdit && <Button variant={ButtonVariant.PopupContext} content={t('common.editTimer', { context: 'title' })} icon={IconType.Timer} onClick={handleEditTimerClick} />}
-        {canEdit && <Button variant={ButtonVariant.PopupContext} content={t('common.moveCard', { context: 'title' })} icon={IconType.ArrowRight} onClick={handleMoveClick} />}
-        {canEdit && <Button variant={ButtonVariant.PopupContext} content={t('common.duplicateCard', { context: 'title' })} icon={IconType.Duplicate} onClick={handleDuplicateClick} />}
+        {canMove && <Button variant={ButtonVariant.PopupContext} content={t('common.moveCard', { context: 'title' })} icon={IconType.ArrowRight} onClick={handleMoveClick} />}
+        {canCreate && <Button variant={ButtonVariant.PopupContext} content={t('common.duplicateCard', { context: 'title' })} icon={IconType.Duplicate} onClick={handleDuplicateClick} />}
         <Button variant={ButtonVariant.PopupContext} content={t('common.linkCard', { context: 'title' })} icon={IconType.Link} onClick={handleCopyLink} />
         <Button variant={ButtonVariant.PopupContext} content={t('common.checkActivity', { context: 'title' })} icon={IconType.Activity} onClick={handleActivityClick} />
         {canEdit && <Popup.Separator />}
-        {canEdit && <Button variant={ButtonVariant.PopupContext} content={t('common.deleteCard', { context: 'title' })} icon={IconType.Trash} onClick={handleDeleteClick} />}
+        {canDelete && <Button variant={ButtonVariant.PopupContext} content={t('common.deleteCard', { context: 'title' })} icon={IconType.Trash} onClick={handleDeleteClick} />}
       </>
     );
   },
@@ -248,6 +237,9 @@ CardActionsStep.propTypes = {
   currentLabelIds: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
   url: PropTypes.string.isRequired,
   canEdit: PropTypes.bool.isRequired,
+  canMove: PropTypes.bool.isRequired,
+  canCreate: PropTypes.bool.isRequired,
+  canDelete: PropTypes.bool.isRequired,
   createdAt: PropTypes.instanceOf(Date),
   createdBy: PropTypes.object, // eslint-disable-line react/forbid-prop-types
   updatedAt: PropTypes.instanceOf(Date),
@@ -271,7 +263,6 @@ CardActionsStep.propTypes = {
   onLabelUpdate: PropTypes.func.isRequired,
   onLabelDelete: PropTypes.func.isRequired,
   onActivitiesFetch: PropTypes.func.isRequired,
-  onMarkCompleted: PropTypes.func.isRequired,
   onClose: PropTypes.func.isRequired,
 };
 

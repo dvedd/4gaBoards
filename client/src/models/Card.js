@@ -214,6 +214,22 @@ export default class extends BaseModel {
         });
         Card.withId(payload.card.id).update({ coverAttachmentId: payload.coverAttachmentId });
         break;
+      case ActionTypes.USER_TO_CARD_ADD__FAILURE:
+        Card.withId(payload.cardId)?.users.remove(payload.id);
+        break;
+      case ActionTypes.USER_FROM_CARD_REMOVE__FAILURE:
+        Card.withId(payload.cardId)?.users.add(payload.id);
+        break;
+      case ActionTypes.LABEL_TO_CARD_ADD__FAILURE:
+        Card.withId(payload.cardId)?.labels.remove(payload.id);
+        break;
+      case ActionTypes.LABEL_FROM_CARD_REMOVE__FAILURE:
+        Card.withId(payload.cardId)?.labels.add(payload.id);
+        break;
+      case ActionTypes.CARD_CREATE__FAILURE:
+        Card.withId(payload.localId)?.deleteWithRelated();
+
+        break;
       case ActionTypes.CARD_CREATE__SUCCESS:
         Card.withId(payload.localId).delete();
         Card.upsert(payload.card);

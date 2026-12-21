@@ -50,6 +50,9 @@ module.exports = {
       throw Errors.NOT_ENOUGH_RIGHTS;
     }
 
+    const targetList = list || (await List.find({ boardId: board.id }).sort('position ASC').limit(1))[0];
+    if (!targetList || !(await sails.helpers.boardMemberships.can.with({ membership: boardMembership, permission: 'create', listId: targetList.id }))) throw Errors.NOT_ENOUGH_RIGHTS;
+
     if (list) {
       return {
         item: {

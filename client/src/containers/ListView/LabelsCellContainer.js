@@ -2,14 +2,12 @@ import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 
 import LabelsCell from '../../components/Board/ListView/LabelsCell';
-import { BoardMembershipRoles } from '../../constants/Enums';
 import entryActions from '../../entry-actions';
 import selectors from '../../selectors';
 
-const mapStateToProps = (state) => {
+const mapStateToProps = (state, { id }) => {
   const boardLabels = selectors.selectLabelsForCurrentBoard(state);
-  const currentUserMembership = selectors.selectCurrentUserMembershipForCurrentBoard(state);
-  const isCurrentUserEditor = !!currentUserMembership && currentUserMembership.role === BoardMembershipRoles.EDITOR;
+  const isCurrentUserEditor = selectors.selectCanForCard(state, id);
 
   return {
     boardLabels,

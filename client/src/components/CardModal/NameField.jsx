@@ -50,6 +50,8 @@ const NameField = React.forwardRef(({ children, defaultValue, boardLabels, board
         e.preventDefault(); // Prevent adding new line in TextArea
         submit();
       } else if (e.key === 'Escape') {
+        e.stopPropagation();
+        e.preventDefault();
         close();
       }
     },

@@ -1,6 +1,7 @@
 import { createSelector } from 'redux-orm';
 
 import orm from '../orm';
+import can from '../utils/board-permissions';
 import getMeta from '../utils/get-meta';
 import { isLocalId } from '../utils/local-id';
 import { sortByCurrentUserAndName } from '../utils/membership-helpers';
@@ -412,7 +413,26 @@ export const makeSelectNotificationsTotalByBoardId = () =>
 
 export const selectNotificationsTotalByBoardId = makeSelectNotificationsTotalByBoardId();
 
+export const selectCanForCard = (state, id, permission = 'edit') => {
+  const session = orm.session(state.orm);
+  const card = session.Card.withId(id);
+  if (!card) return false;
+  const userId = selectCurrentUserId(state);
+  const membership = session.BoardMembership.filter({ boardId: card.boardId, userId }).first();
+  return can(membership?.ref, permission, card.listId, session.List.filter({ boardId: card.boardId }).toRefArray());
+};
+
+export const selectCanForList = (state, id, permission) => {
+  const session = orm.session(state.orm);
+  const list = session.List.withId(id);
+  if (!list) return false;
+  const membership = session.BoardMembership.filter({ boardId: list.boardId, userId: selectCurrentUserId(state) }).first();
+  return can(membership?.ref, permission, id, session.List.filter({ boardId: list.boardId }).toRefArray());
+};
+
 export default {
+  selectCanForCard,
+  selectCanForList,
   makeSelectBoardById,
   selectBoardById,
   selectCurrentBoard,

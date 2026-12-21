@@ -5,6 +5,7 @@ import api from '../../../api';
 import selectors from '../../../selectors';
 import { createLocalId } from '../../../utils/local-id';
 import request from '../request';
+import { fetchBoard } from './boards';
 
 export function* createAttachment(cardId, data) {
   const localId = yield call(createLocalId);
@@ -43,6 +44,7 @@ export function* handleAttachmentCreate(attachment, requestId) {
 }
 
 export function* updateAttachment(id, data) {
+  const { boardId } = yield select(selectors.selectPath);
   yield put(actions.updateAttachment(id, data));
 
   let attachment;
@@ -50,6 +52,7 @@ export function* updateAttachment(id, data) {
     ({ item: attachment } = yield call(request, api.updateAttachment, id, data));
   } catch (error) {
     yield put(actions.updateAttachment.failure(id, error));
+    yield call(fetchBoard, boardId);
     return;
   }
 
@@ -75,6 +78,7 @@ export function* regenerateAttachmentThumbnail(id) {
 }
 
 export function* deleteAttachment(id) {
+  const { boardId } = yield select(selectors.selectPath);
   yield put(actions.deleteAttachment(id));
 
   let attachment;
@@ -82,6 +86,7 @@ export function* deleteAttachment(id) {
     ({ item: attachment } = yield call(request, api.deleteAttachment, id));
   } catch (error) {
     yield put(actions.deleteAttachment.failure(id, error));
+    yield call(fetchBoard, boardId);
     return;
   }
 

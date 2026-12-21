@@ -11,7 +11,7 @@ import { Button, ButtonVariant, Popup, Form, Radio, RadioSize } from '../Utils';
 import * as gs from '../../global.module.scss';
 import * as s from './MembershipPermissionsSelectStep.module.scss';
 
-const MembershipPermissionsSelectStep = React.memo(({ defaultData, title, buttonContent, onSelect, onBack, onClose }) => {
+const MembershipPermissionsSelectStep = React.memo(({ roles, defaultData, title, buttonContent, onSelect, onBack, onClose }) => {
   const [t] = useTranslation();
 
   const [data, setData] = useState(() => ({
@@ -24,6 +24,7 @@ const MembershipPermissionsSelectStep = React.memo(({ defaultData, title, button
     setData((prevData) => ({
       ...prevData,
       role,
+      roleId: null,
       canComment: role === BoardMembershipRoles.VIEWER ? !!prevData.canComment : null,
     }));
   }, []);
@@ -66,7 +67,7 @@ const MembershipPermissionsSelectStep = React.memo(({ defaultData, title, button
       <Popup.Header onBack={onBack}>{t(title, { context: 'title' })}</Popup.Header>
       <Popup.Content isMinContent>
         <Form onKeyDown={handleKeyDown}>
-          <Button variant={ButtonVariant.Popup} onClick={() => handleSelectRoleClick(BoardMembershipRoles.EDITOR)} className={clsx(data.role === BoardMembershipRoles.EDITOR && s.selected)}>
+          <Button variant={ButtonVariant.Popup} onClick={() => handleSelectRoleClick(BoardMembershipRoles.EDITOR)} className={clsx(!data.roleId && data.role === BoardMembershipRoles.EDITOR && s.selected)}>
             <div className={s.menuItemTitle}>{t('common.editor')}</div>
             <div className={s.menuItemDescription}>{t('common.canEditContentOfBoard')}</div>
           </Button>
@@ -78,6 +79,11 @@ const MembershipPermissionsSelectStep = React.memo(({ defaultData, title, button
             <div className={s.menuItemTitle}>{t('common.viewer')}</div>
             <div className={s.menuItemDescription}>{t('common.canOnlyViewBoard')}</div>
           </Button>
+          {roles.map((role) => (
+            <Button key={role.id} variant={ButtonVariant.Popup} className={clsx(data.roleId === role.id && s.selected)} onClick={() => setData({ ...data, role: BoardMembershipRoles.EDITOR, roleId: role.id })}>
+              {role.name}
+            </Button>
+          ))}
           {data.role === BoardMembershipRoles.VIEWER && (
             <div className={s.commentSettings}>
               <Radio size={RadioSize.Size12} name="canComment" checked={data.canComment} onChange={handleSettingChange} className={s.commentSettingsRadio} />
@@ -94,6 +100,7 @@ const MembershipPermissionsSelectStep = React.memo(({ defaultData, title, button
 });
 
 MembershipPermissionsSelectStep.propTypes = {
+  roles: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
   defaultData: PropTypes.object, // eslint-disable-line react/forbid-prop-types
   title: PropTypes.string,
   buttonContent: PropTypes.string,
