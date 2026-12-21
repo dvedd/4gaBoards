@@ -463,6 +463,10 @@ paths:
                             type: boolean
                           listDelete:
                             type: boolean
+                          ignoreColumnLimit:
+                            type: boolean
+                            default: false
+                            description: Ignore board membership N after the requested action has been authorized. Does not grant edit, move, delete or column management permissions.
                       assignmentCount:
                         type: integer
                         readOnly: true

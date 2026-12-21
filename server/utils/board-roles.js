@@ -13,7 +13,8 @@ const validate = (roles) =>
       (role.description === undefined || (typeof role.description === 'string' && role.description.length <= 2000)) &&
       role.permissions &&
       permissions.every((key) => typeof role.permissions[key] === 'boolean') &&
-      Object.keys(role.permissions).every((key) => permissions.includes(key)),
+      (role.permissions.ignoreColumnLimit === undefined || typeof role.permissions.ignoreColumnLimit === 'boolean') &&
+      Object.keys(role.permissions).every((key) => permissions.includes(key) || key === 'ignoreColumnLimit'),
   );
 
 const list = async () => {
@@ -32,7 +33,12 @@ const assignmentValues = async (roleId) => {
 };
 
 const persistRole = async (role, currentUser, connection) => {
-  const values = { name: role.name.trim(), permissions: role.permissions, description: (role.description || '').trim(), updatedById: currentUser.id };
+  const values = {
+    name: role.name.trim(),
+    permissions: { ...role.permissions, ignoreColumnLimit: role.permissions.ignoreColumnLimit === true },
+    description: (role.description || '').trim(),
+    updatedById: currentUser.id,
+  };
   if (!role.id)
     return BoardRole.create({ ...values, createdById: currentUser.id })
       .usingConnection(connection)

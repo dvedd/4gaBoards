@@ -7,7 +7,7 @@ import { Button, ButtonVariant, IconType } from '../../Utils';
 import * as s from './BoardRolesEditor.module.scss';
 
 const cardLabels = { create: 'addCard', edit: 'editCard', move: 'moveCard_title', delete: 'deleteCard', comment: 'canComment' };
-const columnLabels = { listCreate: 'addList', listEdit: 'edit', listMove: 'move', listDelete: 'deleteList' };
+const columnLabels = { listCreate: 'addList', listEdit: 'edit', listMove: 'move', listDelete: 'deleteList', ignoreColumnLimit: 'ignoreColumnLimit' };
 const emptyRole = () => ({ name: '', description: '', permissions: Object.fromEntries([...Object.keys(cardLabels), ...Object.keys(columnLabels)].map((key) => [key, false])) });
 const roleProps = { role: PropTypes.object.isRequired, onChange: PropTypes.func.isRequired }; // eslint-disable-line react/forbid-prop-types
 

@@ -6,7 +6,7 @@ const can = (membership, permission, listId, lists = [], roles = []) => {
   const legacy = membership.role === 'editor' && !permission.startsWith('list');
   const allowed = (permissions ? permissions[permission] === true : legacy) || (permission === 'comment' && membership.role === 'viewer' && membership.canComment);
   if (!allowed) return false;
-  if (permission === 'comment' || !listId || membership.columnLimit === null || membership.columnLimit === undefined) return true;
+  if (permissions?.ignoreColumnLimit === true || permission === 'comment' || !listId || membership.columnLimit === null || membership.columnLimit === undefined) return true;
 
   return [...lists]
     .sort((a, b) => a.position - b.position || a.id.length - b.id.length || a.id.localeCompare(b.id))

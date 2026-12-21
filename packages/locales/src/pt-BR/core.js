@@ -4,6 +4,7 @@ export default {
       addRole: 'Add role',
       allColumns: 'All columns',
       availableColumns: 'Available columns (N)',
+      ignoreColumnLimit: 'Ignore (N)',
       roleDescription: 'Role description',
       roles: 'Roles',
       saveChanges: 'Save changes',

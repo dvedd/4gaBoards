@@ -13,7 +13,7 @@ module.exports = {
     const legacy = membership.role === 'editor' && !permission.startsWith('list');
     const allowed = (role ? role.permissions[permission] === true : legacy) || (permission === 'comment' && membership.role === 'viewer' && membership.canComment);
     if (!allowed) return false;
-    if (membership.columnLimit === null || membership.columnLimit === undefined || permission === 'comment' || !listId) return true;
+    if (role?.permissions.ignoreColumnLimit === true || membership.columnLimit === null || membership.columnLimit === undefined || permission === 'comment' || !listId) return true;
 
     const lists = await List.find({ boardId: membership.boardId }).sort([{ position: 'ASC' }, { id: 'ASC' }]);
     return lists.slice(0, membership.columnLimit).some((list) => list.id === listId);

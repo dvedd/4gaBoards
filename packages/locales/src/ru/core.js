@@ -4,6 +4,7 @@ export default {
       addRole: 'Добавить роль',
       allColumns: 'Все колонки',
       availableColumns: 'Доступные колонки (N)',
+      ignoreColumnLimit: 'Игнорировать (N)',
       roleDescription: 'Описание роли',
       roles: 'Роли',
       saveChanges: 'Сохранить изменения',
