@@ -102,7 +102,6 @@ function BoardRolesEditor({ roles, saving, error, onSave }) {
   const update = (index, next) => setDraft(draft.map((role, i) => (i === index ? next : role)));
   return (
     <section className={s.wrapper} aria-label={t('common.roles')} aria-busy={saving}>
-      <h3>{t('common.roles')}</h3>
       <fieldset className={s.roleList} disabled={saving}>
         {draft.map((role, index) => (
           <RoleRow key={role.id || `new:${index}`} role={role} onChange={(next) => update(index, next)} onDelete={() => setDraft(draft.filter((_, i) => i !== index))} />

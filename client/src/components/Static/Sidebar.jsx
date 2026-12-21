@@ -287,6 +287,14 @@ const Sidebar = React.memo(
                     </Button>
                   </Link>
                 </div>
+                <div className={clsx(s.sidebarItem, path === Paths.SETTINGS_ROLES && s.sidebarActive)}>
+                  <Link to={Paths.SETTINGS_ROLES}>
+                    <Button variant={ButtonVariant.NoBackground} title={t('common.roles')} className={clsx(s.sidebarButton, s.sidebarButtonPadding)}>
+                      <Icon type={IconType.Users} size={IconSize.Size14} className={s.icon} />
+                      {t('common.roles')}
+                    </Button>
+                  </Link>
+                </div>
               </div>
             )}
             {!settingsOnly && (

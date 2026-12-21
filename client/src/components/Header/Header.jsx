@@ -62,6 +62,8 @@ const Header = React.memo(
           return t('common.settingsAuthentication');
         case Paths.SETTINGS_ABOUT:
           return t('common.settingsAbout');
+        case Paths.SETTINGS_ROLES:
+          return t('common.roles');
         case Paths.SETTINGS_INSTANCE:
           return t('common.settingsInstance');
         case Paths.SETTINGS_USERS:

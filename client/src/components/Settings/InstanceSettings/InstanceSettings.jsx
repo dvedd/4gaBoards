@@ -8,7 +8,6 @@ import PropTypes from 'prop-types';
 import { useForm } from '../../../hooks';
 import ActivityPopup from '../../ActivityPopup';
 import { Button, ButtonVariant, Icon, IconType, IconSize, Table } from '../../Utils';
-import BoardRolesEditor from './BoardRolesEditor';
 
 import * as gs from '../../../global.module.scss';
 import * as sShared from '../SettingsShared.module.scss';
@@ -22,9 +21,6 @@ const features = tableFeatures({
 const InstanceSettings = React.memo(
   ({
     registrationEnabled,
-    boardRoles,
-    isSavingRoles,
-    rolesSaveError,
     localRegistrationEnabled,
     ssoRegistrationEnabled,
     projectCreationAllEnabled,
@@ -40,15 +36,11 @@ const InstanceSettings = React.memo(
     isActivitiesFetching,
     isAllActivitiesFetched,
     lastActivityId,
-    onCoreSettingsFetch,
     onCoreSettingsUpdate,
     onActivitiesFetch,
   }) => {
     const [t] = useTranslation();
     const tableRef = useRef(null);
-    useEffect(() => {
-      onCoreSettingsFetch();
-    }, [onCoreSettingsFetch]);
     const [allowedRegisterDomainsData, handleAllowedRegisterDomainsFieldChange] = useForm(() => ({
       text: allowedRegisterDomains,
     }));
@@ -340,16 +332,12 @@ const InstanceSettings = React.memo(
             </Table>
           </Table.Wrapper>
         </Table.Container>
-        <BoardRolesEditor roles={boardRoles || []} saving={isSavingRoles} error={rolesSaveError} onSave={(roles) => onCoreSettingsUpdate({ boardRoles: roles })} />
       </div>
     );
   },
 );
 
 InstanceSettings.propTypes = {
-  isSavingRoles: PropTypes.bool.isRequired,
-  rolesSaveError: PropTypes.bool.isRequired,
-  boardRoles: PropTypes.array, // eslint-disable-line react/forbid-prop-types
   registrationEnabled: PropTypes.bool.isRequired,
   localRegistrationEnabled: PropTypes.bool.isRequired,
   ssoRegistrationEnabled: PropTypes.bool.isRequired,
@@ -366,13 +354,11 @@ InstanceSettings.propTypes = {
   isActivitiesFetching: PropTypes.bool.isRequired,
   isAllActivitiesFetched: PropTypes.bool.isRequired,
   lastActivityId: PropTypes.string,
-  onCoreSettingsFetch: PropTypes.func.isRequired,
   onCoreSettingsUpdate: PropTypes.func.isRequired,
   onActivitiesFetch: PropTypes.func.isRequired,
 };
 
 InstanceSettings.defaultProps = {
-  boardRoles: undefined,
   createdAt: undefined,
   createdBy: undefined,
   updatedAt: undefined,
