@@ -1,5 +1,7 @@
 # https://docs.4gaboards.com/docs/dev/install/docker-vars
 
+name: 4gaboards-code
+
 services:
   db:
     image: postgres:18-alpine
@@ -7,7 +9,7 @@ services:
     networks:
       - boards-network
     volumes:
-      - db-data-18:/var/lib/postgresql
+      - ./data/postgres:/var/lib/postgresql
     environment:
       POSTGRES_DB: 4gaBoards
       POSTGRES_PASSWORD: notpassword
@@ -33,7 +35,10 @@ services:
       retries: 20
 
   4gaBoards:
-    image: ghcr.io/rargames/4gaboards:latest
+    image: 4gaboards:ps-futures
+    pull_policy: build
+    build:
+      context: .
     restart: always
     networks:
       - boards-network
@@ -42,9 +47,9 @@ services:
       - project-background-images:/app/public/project-background-images
       - attachments:/app/private/attachments
     ports:
-      - 3000:1337
+      - '${APP_PORT:-3000}:1337'
     environment:
-      BASE_URL: http://localhost:3000
+      BASE_URL: ${BASE_URL:-http://10.72.34.56:3000}
       SECRET_KEY: notsecretkey
       DATABASE_URL: postgresql://postgres:notpassword@db/4gaBoards
       UPLOAD_RATE_LIMIT_STORE: redis
@@ -61,7 +66,6 @@ volumes:
   user-avatars:
   project-background-images:
   attachments:
-  db-data-18:
   redis-data-8:
 networks:
   boards-network:
