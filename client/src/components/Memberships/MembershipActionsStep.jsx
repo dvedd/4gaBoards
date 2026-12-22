@@ -70,7 +70,7 @@ const MembershipActionsStep = React.memo(
 
           return (
             <PermissionsSelectStep
-              defaultData={pick(membership, ['role', 'canComment'])}
+              defaultData={pick(membership, ['role', 'roleId', 'columnLimit', 'canComment'])}
               title="common.editPermissions"
               buttonContent="common.save"
               onSelect={handleRoleSelect}
@@ -106,7 +106,7 @@ const MembershipActionsStep = React.memo(
         <span className={s.content}>
           <div className={s.name} title={membership.user.name}>
             {membership.user.name}
-            <RoleBadge role={membership.role} className={s.role} />
+            <RoleBadge role={membership.role} roleId={membership.roleId} className={s.role} />
           </div>
           <div className={s.details}>
             {membership.user.username && (

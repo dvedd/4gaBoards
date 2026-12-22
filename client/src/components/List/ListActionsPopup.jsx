@@ -33,6 +33,8 @@ const ListActionsStep = React.memo(
     mailServiceAvailable,
     mailServiceInboundEmail,
     canEdit,
+    canDelete,
+    canCreate,
     isCompleted,
     onNameEdit,
     onCardAdd,
@@ -143,7 +145,7 @@ const ListActionsStep = React.memo(
           />
         )}
         <Button variant={ButtonVariant.PopupContext} content={t('common.checkActivity', { context: 'title' })} icon={IconType.Activity} onClick={handleActivityClick} />
-        {canEdit && <Button variant={ButtonVariant.PopupContext} content={t('common.addCard', { context: 'title' })} icon={IconType.Plus} onClick={handleAddCardClick} />}
+        {canCreate && <Button variant={ButtonVariant.PopupContext} content={t('common.addCard', { context: 'title' })} icon={IconType.Plus} onClick={handleAddCardClick} />}
         {canEdit && (
           <Button
             variant={ButtonVariant.PopupContext}
@@ -155,7 +157,7 @@ const ListActionsStep = React.memo(
           />
         )}
         {canEdit && <Popup.Separator />}
-        {canEdit && <Button variant={ButtonVariant.PopupContext} content={t('common.deleteList', { context: 'title' })} icon={IconType.Trash} onClick={handleDeleteClick} />}
+        {canDelete && <Button variant={ButtonVariant.PopupContext} content={t('common.deleteList', { context: 'title' })} icon={IconType.Trash} onClick={handleDeleteClick} />}
       </>
     );
   },
@@ -177,6 +179,8 @@ ListActionsStep.propTypes = {
   mailServiceAvailable: PropTypes.bool.isRequired,
   mailServiceInboundEmail: PropTypes.string.isRequired,
   canEdit: PropTypes.bool.isRequired,
+  canDelete: PropTypes.bool.isRequired,
+  canCreate: PropTypes.bool.isRequired,
   isCompleted: PropTypes.bool.isRequired,
   onNameEdit: PropTypes.func.isRequired,
   onCardAdd: PropTypes.func.isRequired,

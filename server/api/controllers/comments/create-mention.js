@@ -40,7 +40,7 @@ module.exports = {
       throw Errors.CARD_NOT_FOUND;
     }
 
-    const canMention = currentMembership.role === BoardMembership.Roles.EDITOR || currentMembership.canComment;
+    const canMention = await sails.helpers.boardMemberships.can.with({ membership: currentMembership, permission: 'comment' });
     if (!canMention) {
       throw Errors.NOT_ENOUGH_RIGHTS;
     }

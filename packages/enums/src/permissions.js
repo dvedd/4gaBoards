@@ -68,7 +68,6 @@ const Permissions = {
   CARD_UPDATE: 'cards.update',
   CARD_CREATE_MENTION: 'cards.create-mention',
   CARD_DUPLICATE: 'cards.duplicate',
-  CARD_MARK_COMPLETED: 'cards.mark-completed',
   CARD_DELETE: 'cards.delete',
 
   CARDMEMBERSHIP_CREATE: 'card-memberships.create',

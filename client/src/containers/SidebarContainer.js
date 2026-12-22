@@ -56,6 +56,7 @@ const mapDispatchToProps = (dispatch) =>
     {
       onProjectCreate: entryActions.createProject,
       onProjectUpdate: entryActions.updateProject,
+      onProjectDelete: entryActions.deleteProject,
       onProjectMove: entryActions.moveProject,
       onBoardCreate: entryActions.createBoard,
       onBoardUpdate: entryActions.updateBoard,

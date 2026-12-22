@@ -2,9 +2,9 @@ import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 
 import BoardActions from '../components/BoardActions';
-import { BoardMembershipRoles } from '../constants/Enums';
 import entryActions from '../entry-actions';
 import selectors from '../selectors';
+import can from '../utils/board-permissions';
 
 const mapStateToProps = (state) => {
   const { projectId, boardId } = selectors.selectPath(state);
@@ -22,7 +22,7 @@ const mapStateToProps = (state) => {
   const filterLabels = selectors.selectFilterLabelsForCurrentBoard(state);
   const currentUserMembership = selectors.selectCurrentUserMembershipForCurrentBoard(state);
   const { id, isSubscribed, hideCompletedLists } = currentUserMembership ?? {};
-  const isCurrentUserEditor = !!currentUserMembership && currentUserMembership.role === BoardMembershipRoles.EDITOR;
+  const isCurrentUserEditor = can(currentUserMembership, 'edit', undefined, [], selectors.selectCoreSettings(state).boardRoles || []);
   const currentBoard = selectors.selectCurrentBoard(state);
   const board = {
     ...currentBoard,

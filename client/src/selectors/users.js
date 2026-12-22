@@ -2,6 +2,7 @@ import { createSelector } from 'redux-orm';
 
 import { BoardMembershipRoles } from '../constants/Enums';
 import orm from '../orm';
+import can from '../utils/board-permissions';
 import getActivityDetails from '../utils/get-activity-details';
 import getMeta from '../utils/get-meta';
 import { isLocalId } from '../utils/local-id';
@@ -207,7 +208,7 @@ export const selectManagedProjectsForCurrentUser = createSelector(
 export const selectProjectsToListsForCurrentUser = createSelector(
   orm,
   (state) => selectCurrentUserId(state),
-  ({ User }, id) => {
+  ({ User, Core }, id) => {
     if (!id) {
       return id;
     }
@@ -222,7 +223,10 @@ export const selectProjectsToListsForCurrentUser = createSelector(
       ...projectModel.ref,
       boards: projectModel.getOrderedBoardsModelArrayForUser(id).map((boardModel) => ({
         ...boardModel.ref,
-        lists: boardModel.getOrderedListsQuerySet().toRefArray(),
+        lists: boardModel
+          .getOrderedListsQuerySet()
+          .toRefArray()
+          .filter((list) => can(boardModel.getMembershipModelForUser(id)?.ref, 'move', list.id, boardModel.getOrderedListsQuerySet().toRefArray(), Core.withId(0)?.boardRoles || [])),
       })),
     }));
   },

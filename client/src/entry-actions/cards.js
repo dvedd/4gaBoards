@@ -47,21 +47,6 @@ const createCardMention = (id, userId) => ({
   },
 });
 
-const markCardCompleted = (id, isCompleted) => ({
-  type: EntryActionTypes.CARD_MARK_COMPLETED,
-  payload: {
-    id,
-    isCompleted,
-  },
-});
-
-const markCurrentCardCompleted = (isCompleted) => ({
-  type: EntryActionTypes.CURRENT_CARD_MARK_COMPLETED,
-  payload: {
-    isCompleted,
-  },
-});
-
 const moveCard = (id, listId, index) => ({
   type: EntryActionTypes.CARD_MOVE,
   payload: {
@@ -143,8 +128,6 @@ export default {
   updateCurrentCard,
   handleCardUpdate,
   createCardMention,
-  markCardCompleted,
-  markCurrentCardCompleted,
   moveCard,
   moveCurrentCard,
   transferCard,

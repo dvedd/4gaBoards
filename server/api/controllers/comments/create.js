@@ -35,7 +35,7 @@ module.exports = {
       throw Errors.CARD_NOT_FOUND; // Forbidden
     }
 
-    if (boardMembership.role !== BoardMembership.Roles.EDITOR && !boardMembership.canComment) {
+    if (!(await sails.helpers.boardMemberships.can.with({ membership: boardMembership, permission: 'comment' }))) {
       throw Errors.NOT_ENOUGH_RIGHTS;
     }
 

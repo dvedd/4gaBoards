@@ -18,6 +18,9 @@ module.exports = {
     //  ╠═╝╠╦╝║║║║║ ║ ║╚╗╔╝║╣ ╚═╗
     //  ╩  ╩╚═╩╩ ╩╩ ╩ ╩ ╚╝ ╚═╝╚═╝
 
+    roleId: { model: 'BoardRole', columnName: 'role_id' },
+    rolePermissions: { type: 'json', columnName: 'role_permissions' },
+    columnLimit: { type: 'number', allowNull: true, columnName: 'column_limit' },
     role: {
       type: 'string',
       isIn: Object.values(Roles),

@@ -1,7 +1,10 @@
-FROM node:26-alpine AS base
+ARG NODE_VERSION=26.13.0
 
-RUN npm install npm@latest --global
-RUN npm install pnpm@latest --global
+FROM node:${NODE_VERSION}-alpine AS base
+
+ARG PNPM_VERSION=12.23.0
+
+RUN npm install --global pnpm@${PNPM_VERSION}
 
 FROM base AS packages-build
 
@@ -19,6 +22,7 @@ WORKDIR /app
 COPY pnpm-workspace.yaml package.json pnpm-lock.yaml ./
 COPY server/package.json server/package.json
 COPY --from=packages-build /app/packages ./packages
+RUN pnpm install --frozen-lockfile --filter server... --prod
 RUN pnpm deploy --filter server --prod --config.inject-workspace-packages=true output
 
 FROM base AS client
@@ -33,7 +37,7 @@ RUN pnpm install --frozen-lockfile --filter client... --prod
 COPY client ./client
 RUN DISABLE_ESLINT_PLUGIN=true pnpm client:build
 
-FROM node:26-alpine
+FROM node:${NODE_VERSION}-alpine
 
 RUN apk -U upgrade
 RUN apk add --no-cache bash ffmpeg poppler-utils shadow su-exec

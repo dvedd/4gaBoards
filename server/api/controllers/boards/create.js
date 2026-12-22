@@ -1,6 +1,8 @@
 const util = require('util');
 const { v4: uuid } = require('uuid');
 
+const { canCreateStructure } = require('../../../utils/board-structure');
+
 const Errors = {
   PROJECT_NOT_FOUND: { projectNotFound: 'Project not found' },
   BOARD_CREATE_FAILED: { boardCreateFailed: 'Board create failed' },
@@ -64,6 +66,7 @@ module.exports = {
 
   async fn(inputs) {
     const { currentUser } = this.req;
+    if (!(await canCreateStructure(inputs, currentUser))) throw Errors.PROJECT_NOT_FOUND;
 
     const project = await Project.findOne(inputs.projectId);
 

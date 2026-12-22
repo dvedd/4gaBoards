@@ -46,6 +46,7 @@ const Sidebar = React.memo(
     rightClickContextMenu,
     onProjectCreate,
     onProjectUpdate,
+    onProjectDelete,
     onProjectMove,
     onBoardCreate,
     onBoardUpdate,
@@ -182,6 +183,7 @@ const Sidebar = React.memo(
         boardRefs={boardRefs}
         rightClickContextMenu={rightClickContextMenu}
         onProjectUpdate={onProjectUpdate}
+        onProjectDelete={onProjectDelete}
         onProjectMembershipUpdate={onProjectMembershipUpdate}
         onBoardCreate={onBoardCreate}
         onBoardUpdate={onBoardUpdate}
@@ -285,6 +287,14 @@ const Sidebar = React.memo(
                     </Button>
                   </Link>
                 </div>
+                <div className={clsx(s.sidebarItem, path === Paths.SETTINGS_ROLES && s.sidebarActive)}>
+                  <Link to={Paths.SETTINGS_ROLES}>
+                    <Button variant={ButtonVariant.NoBackground} title={t('common.roles')} className={clsx(s.sidebarButton, s.sidebarButtonPadding)}>
+                      <Icon type={IconType.Users} size={IconSize.Size14} className={s.icon} />
+                      {t('common.roles')}
+                    </Button>
+                  </Link>
+                </div>
               </div>
             )}
             {!settingsOnly && (
@@ -362,6 +372,7 @@ Sidebar.propTypes = {
   rightClickContextMenu: PropTypes.bool.isRequired,
   onProjectCreate: PropTypes.func.isRequired,
   onProjectUpdate: PropTypes.func.isRequired,
+  onProjectDelete: PropTypes.func.isRequired,
   onProjectMove: PropTypes.func.isRequired,
   onBoardCreate: PropTypes.func.isRequired,
   onBoardUpdate: PropTypes.func.isRequired,

@@ -3,7 +3,6 @@ import omit from 'lodash/omit';
 import { bindActionCreators } from 'redux';
 
 import CardModal from '../components/CardModal';
-import { BoardMembershipRoles } from '../constants/Enums';
 import Paths from '../constants/Paths';
 import entryActions from '../entry-actions';
 import { push } from '../lib/redux-router';
@@ -91,8 +90,8 @@ const makeMapStateToProps = () => {
     let isCurrentUserEditorOrCanComment = false;
 
     if (currentUserMembership) {
-      isCurrentUserEditor = currentUserMembership.role === BoardMembershipRoles.EDITOR;
-      isCurrentUserEditorOrCanComment = isCurrentUserEditor || currentUserMembership.canComment;
+      isCurrentUserEditor = selectors.selectCanForCard(state, id);
+      isCurrentUserEditorOrCanComment = selectors.selectCanForCard(state, id, 'comment');
     }
     const url = selectors.selectUrlForCard(state, id);
     const closestTaskDueDate = selectors.selectClosestTaskDueDateByCardId(state, id);
@@ -142,6 +141,9 @@ const makeMapStateToProps = () => {
       boardLabels,
       commentCount,
       canEdit: isCurrentUserEditor,
+      canMove: selectors.selectCanForCard(state, id, 'move'),
+      canCreate: selectors.selectCanForCard(state, id, 'create'),
+      canDelete: selectors.selectCanForCard(state, id, 'delete'),
       canEditCommentActivities: isCurrentUserEditorOrCanComment,
       canEditAllCommentActivities: isCurrentUserManager,
       commentMode,
@@ -166,7 +168,6 @@ const mapDispatchToProps = (dispatch) =>
       onUpdate: entryActions.updateCurrentCard,
       onCardMentionCreate: entryActions.createCardMention,
       onCommentMentionCreate: entryActions.createCommentMention,
-      onMarkCompleted: entryActions.markCurrentCardCompleted,
       onMove: entryActions.moveCurrentCard,
       onTransfer: entryActions.transferCurrentCard,
       onDuplicate: entryActions.duplicateCurrentCard,

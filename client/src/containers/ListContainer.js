@@ -2,7 +2,6 @@ import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 
 import List from '../components/List';
-import { BoardMembershipRoles } from '../constants/Enums';
 import entryActions from '../entry-actions';
 import selectors from '../selectors';
 
@@ -19,8 +18,7 @@ const makeMapStateToProps = () => {
     const filteredCardIds = selectFilteredCardIdsByListId(state, id);
     const boardLabels = selectors.selectLabelsForCurrentBoard(state);
     const boardMemberships = selectors.selectMembershipsForCurrentBoard(state);
-    const currentUserMembership = selectors.selectCurrentUserMembershipForCurrentBoard(state);
-    const isCurrentUserEditor = !!currentUserMembership && currentUserMembership.role === BoardMembershipRoles.EDITOR;
+    const isCurrentUserEditor = selectors.selectCanManageLists(state, 'listEdit', id);
     const activities = selectors.selectListActivitiesById(state, id);
     const isManager = selectors.selectIsCurrentUserManagerForCurrentProject(state);
     const mailTokens = selectors.selectMailTokensByListId(state, id);
@@ -41,6 +39,10 @@ const makeMapStateToProps = () => {
       boardLabels,
       boardMemberships,
       canEdit: isCurrentUserEditor,
+      canReorder: selectors.selectCanManageLists(state, 'listMove', id),
+      canDelete: selectors.selectCanManageLists(state, 'listDelete', id),
+      canCreate: selectors.selectCanForList(state, id, 'create'),
+      canMove: selectors.selectCanForList(state, id, 'move'),
       createdAt,
       createdBy,
       updatedAt,

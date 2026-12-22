@@ -27,7 +27,7 @@ module.exports = {
     const path = await sails.helpers.attachments.getProjectPath(inputs.id).intercept('pathNotFound', () => Errors.ATTACHMENT_NOT_FOUND);
 
     let { attachment } = path;
-    const { board } = path;
+    const { board, card } = path;
 
     const boardMembership = await BoardMembership.findOne({
       boardId: board.id,
@@ -38,7 +38,7 @@ module.exports = {
       throw Errors.ATTACHMENT_NOT_FOUND; // Forbidden
     }
 
-    if (boardMembership.role !== BoardMembership.Roles.EDITOR) {
+    if (!(await sails.helpers.boardMemberships.can.with({ membership: boardMembership, permission: 'edit', listId: card.listId }))) {
       throw Errors.NOT_ENOUGH_RIGHTS;
     }
 

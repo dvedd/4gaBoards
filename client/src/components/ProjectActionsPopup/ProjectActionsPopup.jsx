@@ -7,6 +7,7 @@ import Paths from '../../constants/Paths';
 import { useSteps } from '../../hooks';
 import { ActivityStep } from '../ActivityPopup';
 import { BoardAddStep } from '../BoardAddPopup';
+import DeletePopup from '../DeletePopup';
 import RenameStep from '../RenameStep';
 import { Button, ButtonVariant, IconType, withPopup } from '../Utils';
 
@@ -35,6 +36,7 @@ const ProjectActionsStep = React.memo(
     updatedBy,
     memberships,
     onUpdate,
+    onDelete,
     onBoardCreate,
     onTemplateUpdate,
     onTemplateDelete,
@@ -106,6 +108,19 @@ const ProjectActionsStep = React.memo(
         )}
         <Button variant={ButtonVariant.PopupContext} content={t('common.checkActivity', { context: 'title' })} icon={IconType.Activity} onClick={() => openStep(StepTypes.ACTIVITY)} />
         {isProjectManager && <Button variant={ButtonVariant.PopupContext} content={t('common.addBoard', { context: 'title' })} icon={IconType.Plus} onClick={() => openStep(StepTypes.ADD)} />}
+        {isProjectManager && onDelete && (
+          <DeletePopup
+            title={t('common.deleteProject')}
+            content={t('common.areYouSureYouWantToDeleteThisProject')}
+            buttonContent={t('common.deleteProject')}
+            onConfirm={() => {
+              onDelete(projectId);
+              onClose();
+            }}
+          >
+            <Button variant={ButtonVariant.PopupContext} content={t('common.deleteProject')} icon={IconType.Trash} />
+          </DeletePopup>
+        )}
       </>
     );
   },
@@ -129,6 +144,7 @@ ProjectActionsStep.propTypes = {
   memberships: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
   isProjectManager: PropTypes.bool.isRequired,
   onUpdate: PropTypes.func.isRequired,
+  onDelete: PropTypes.func,
   onBoardCreate: PropTypes.func.isRequired,
   onTemplateUpdate: PropTypes.func.isRequired,
   onTemplateDelete: PropTypes.func.isRequired,
@@ -137,6 +153,7 @@ ProjectActionsStep.propTypes = {
 };
 
 ProjectActionsStep.defaultProps = {
+  onDelete: undefined,
   lastActivityId: undefined,
   createdAt: undefined,
   createdBy: undefined,

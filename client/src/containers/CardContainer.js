@@ -2,7 +2,6 @@ import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 
 import Card from '../components/Card';
-import { BoardMembershipRoles } from '../constants/Enums';
 import entryActions from '../entry-actions';
 import { push } from '../lib/redux-router';
 import selectors from '../selectors';
@@ -28,7 +27,6 @@ const makeMapStateToProps = () => {
     const boardAndCardMemberships = selectors.selectBoardAndCardMembershipsByCardId(state, id);
     const boardAndTaskMemberships = selectors.selectBoardAndTaskMembershipsByCardId(state, id);
     const boardLabels = selectors.selectLabelsForCurrentBoard(state);
-    const currentUserMembership = selectors.selectCurrentUserMembershipForCurrentBoard(state);
 
     const {
       name,
@@ -63,7 +61,7 @@ const makeMapStateToProps = () => {
     const closestDueDate = selectClosestDueDateByCardId(state, id);
     const { showFullDueDates, selfAssignBySpacebar, rightClickContextMenu, cardNameEditMode } = selectors.selectCurrentUserPrefs(state);
 
-    const isCurrentUserEditor = !!currentUserMembership && currentUserMembership.role === BoardMembershipRoles.EDITOR;
+    const isCurrentUserEditor = selectors.selectCanForCard(state, id);
     const url = selectors.selectUrlForCard(state, id);
     const activities = selectors.selectCardActivitiesById(state, id);
     const pathname = selectors.selectPathname(state);
@@ -96,6 +94,9 @@ const makeMapStateToProps = () => {
       boardAndTaskMemberships,
       boardLabels,
       canEdit: isCurrentUserEditor,
+      canMove: selectors.selectCanForCard(state, id, 'move'),
+      canCreate: selectors.selectCanForCard(state, id, 'create'),
+      canDelete: selectors.selectCanForCard(state, id, 'delete'),
       url,
       activities,
       isActivitiesFetching,
@@ -120,7 +121,6 @@ const mapDispatchToProps = (dispatch, { id }) =>
   bindActionCreators(
     {
       onUpdate: (data) => entryActions.updateCard(id, data),
-      onMarkCompleted: (isCompleted) => entryActions.markCardCompleted(id, isCompleted),
       onMove: (listId, index) => entryActions.moveCard(id, listId, index),
       onTransfer: (boardId, listId) => entryActions.transferCard(id, boardId, listId),
       onDuplicate: () => entryActions.duplicateCard(id),

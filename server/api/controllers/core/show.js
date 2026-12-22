@@ -1,3 +1,4 @@
+const boardRoles = require('../../../utils/board-roles');
 const { getRequestPublicUrl } = require('../../../utils/public-urls');
 
 const Errors = {
@@ -26,6 +27,7 @@ module.exports = {
 
     return {
       item: {
+        boardRoles: currentUser ? await boardRoles.list() : [],
         id: core.id,
         ssoRegistrationEnabled: core.ssoRegistrationEnabled,
         localRegistrationEnabled: core.localRegistrationEnabled,

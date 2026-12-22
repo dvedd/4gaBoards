@@ -1,0 +1,132 @@
+:global(#app) {
+  .wrapper {
+    flex: 0 0 auto;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+    color: var(--text1);
+
+    h3 {
+      margin: 0 0 16px;
+      font-size: 18px;
+    }
+  }
+  .roleList {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    display: grid;
+    gap: 16px;
+  }
+  .role {
+    padding: 20px;
+    border: 1px solid var(--borderVivid);
+    border-radius: 8px;
+    background: var(--backgroundPopup);
+  }
+  .fields {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(240px, 2fr);
+    gap: 20px;
+    label {
+      display: grid;
+      align-content: start;
+      gap: 8px;
+      color: var(--text3);
+      font-size: 13px;
+    }
+    input,
+    textarea {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 10px 12px;
+      color: var(--text1);
+      background: var(--backgroundButtonDefault);
+      border: 1px solid var(--borderVivid);
+      border-radius: 4px;
+      font: inherit;
+    }
+    input:focus,
+    textarea:focus {
+      outline: 2px solid var(--text3);
+      outline-offset: 2px;
+    }
+    textarea {
+      resize: vertical;
+    }
+  }
+  .groups {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 20px;
+  }
+  .permissions {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    legend {
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+  }
+  .permission {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 14px;
+    cursor: pointer;
+    input {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: var(--backgroundButtonSubmit);
+    }
+  }
+  .actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 20px 0 4px;
+    button {
+      width: auto;
+      height: auto;
+      min-height: 36px;
+      padding: 8px 14px;
+    }
+  }
+  .saveActions {
+    display: flex;
+    gap: 8px;
+  }
+  .delete {
+    width: auto;
+    height: auto;
+    margin-top: 16px;
+    padding: 6px 10px;
+    color: var(--textError);
+  }
+  .add {
+    flex-shrink: 0;
+  }
+  .error {
+    color: var(--textError);
+  }
+  @media (max-width: 720px) {
+    .fields,
+    .groups {
+      grid-template-columns: 1fr;
+    }
+    .actions {
+      flex-direction: column;
+    }
+    .saveActions {
+      justify-content: flex-end;
+    }
+    .role {
+      padding: 16px;
+    }
+  }
+}

@@ -1,3 +1,5 @@
+const { assignmentValues } = require('../../../utils/board-roles');
+
 const Errors = {
   BOARD_MEMBERSHIP_NOT_FOUND: { boardMembershipNotFound: 'Board membership not found' },
   NOT_ENOUGH_RIGHTS: { notEnoughRights: 'Not enough rights' },
@@ -5,6 +7,8 @@ const Errors = {
 
 module.exports = {
   inputs: {
+    columnLimit: { type: 'number', allowNull: true, custom: (value) => value === null || (Number.isInteger(value) && value > 0 && value <= 2147483647) },
+    roleId: { type: 'string', regex: /^[0-9]+$/, allowNull: true },
     id: {
       type: 'string',
       regex: /^[0-9]+$/,
@@ -49,7 +53,9 @@ module.exports = {
       }
     }
 
-    const values = _.pick(inputs, ['role', 'canComment', 'isSubscribed', 'hideCompletedLists']);
+    const values = _.pick(inputs, ['role', 'columnLimit', 'canComment', 'isSubscribed', 'hideCompletedLists']);
+
+    if (inputs.roleId !== undefined || inputs.role !== undefined) Object.assign(values, await assignmentValues(inputs.roleId));
 
     boardMembership = await sails.helpers.boardMemberships.updateOne.with({
       values,

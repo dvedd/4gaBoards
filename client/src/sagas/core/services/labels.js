@@ -5,6 +5,7 @@ import api from '../../../api';
 import selectors from '../../../selectors';
 import { createLocalId } from '../../../utils/local-id';
 import request from '../request';
+import { fetchBoard } from './boards';
 
 export function* createLabel(boardId, data) {
   const localId = yield call(createLocalId);
@@ -58,6 +59,7 @@ export function* handleLabelUpdate(label) {
 }
 
 export function* deleteLabel(id) {
+  const { boardId } = yield select(selectors.selectPath);
   yield put(actions.deleteLabel(id));
 
   let label;
@@ -65,6 +67,7 @@ export function* deleteLabel(id) {
     ({ item: label } = yield call(request, api.deleteLabel, id));
   } catch (error) {
     yield put(actions.deleteLabel.failure(id, error));
+    yield call(fetchBoard, boardId);
     return;
   }
 

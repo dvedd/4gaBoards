@@ -415,6 +415,71 @@ paths:
                 syncSsoAdminOnAuth:
                   type: boolean
                 allowedRegisterDomains: {}
+                boardRoles:
+                  type: array
+                  description: Global board role definitions, including editable built-in editor/viewer roles. Admin only. Assigned or built-in roles cannot be deleted. Column limits belong to individual board memberships.
+                  items:
+                    type: object
+                    required:
+                      - name
+                      - permissions
+                    properties:
+                      id:
+                        type: string
+                        pattern: ^[0-9]+$
+                      name:
+                        type: string
+                        minLength: 1
+                        maxLength: 200
+                      permissions:
+                        type: object
+                        required:
+                          - create
+                          - edit
+                          - move
+                          - delete
+                          - comment
+                          - listCreate
+                          - listEdit
+                          - listMove
+                          - listDelete
+                        additionalProperties: false
+                        properties:
+                          create:
+                            type: boolean
+                          edit:
+                            type: boolean
+                          move:
+                            type: boolean
+                          delete:
+                            type: boolean
+                          comment:
+                            type: boolean
+                          listCreate:
+                            type: boolean
+                          listEdit:
+                            type: boolean
+                          listMove:
+                            type: boolean
+                          listDelete:
+                            type: boolean
+                          ignoreColumnLimit:
+                            type: boolean
+                            default: false
+                            description: Ignore board membership N after the requested action has been authorized. Does not grant edit, move, delete or column management permissions.
+                      assignmentCount:
+                        type: integer
+                        readOnly: true
+                      description:
+                        type: string
+                        maxLength: 2000
+                      builtinKey:
+                        type: string
+                        nullable: true
+                        readOnly: true
+                        enum:
+                          - editor
+                          - viewer
       responses:
         '200':
           description: Success
@@ -2065,6 +2130,17 @@ paths:
                   type: string
                 canComment:
                   type: boolean
+                roleId:
+                  type: string
+                  nullable: true
+                  pattern: ^[0-9]+$
+                  description: Global custom role ID. Null selects the supplied built-in role. Preferences-only updates preserve the existing role.
+                columnLimit:
+                  type: integer
+                  nullable: true
+                  minimum: 1
+                  maximum: 2147483647
+                  description: First N columns accessible to this member on this board. Null means all columns. Preserved when the global role changes.
               required:
                 - userId
                 - role
@@ -2083,6 +2159,8 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '403':
+          $ref: '#/components/responses/Forbidden'
       security:
         - bearerAuth: []
         - clientId: []
@@ -2114,6 +2192,17 @@ paths:
                   type: boolean
                 hideCompletedLists:
                   type: boolean
+                roleId:
+                  type: string
+                  nullable: true
+                  pattern: ^[0-9]+$
+                  description: Global custom role ID. Null selects the supplied built-in role. Preferences-only updates preserve the existing role.
+                columnLimit:
+                  type: integer
+                  nullable: true
+                  minimum: 1
+                  maximum: 2147483647
+                  description: First N columns accessible to this member on this board. Null means all columns. Preserved when the global role changes.
       responses:
         '200':
           description: Success
@@ -2336,6 +2425,7 @@ paths:
         - bearerAuth: []
         - clientId: []
           clientSecret: []
+      description: Requires board membership and the corresponding listCreate/listEdit/listMove/listDelete permission, or system administrator rights.
   /api/lists/{id}:
     patch:
       tags:
@@ -2383,6 +2473,7 @@ paths:
         - bearerAuth: []
         - clientId: []
           clientSecret: []
+      description: Requires board membership and the corresponding listCreate/listEdit/listMove/listDelete permission, or system administrator rights.
     delete:
       tags:
         - lists
@@ -2414,6 +2505,7 @@ paths:
         - bearerAuth: []
         - clientId: []
           clientSecret: []
+      description: Requires board membership and the corresponding listCreate/listEdit/listMove/listDelete permission, or system administrator rights.
   /api/lists/{listId}/cards:
     post:
       tags:
@@ -2676,48 +2768,6 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
-      security:
-        - bearerAuth: []
-        - clientId: []
-          clientSecret: []
-  /api/cards/{id}/mark-completed:
-    post:
-      tags:
-        - cards
-      summary: 'cards: mark completed'
-      operationId: cardsMarkCompleted
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-            pattern: ^[0-9]+$
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                isCompleted:
-                  type: boolean
-              required:
-                - isCompleted
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ItemEnvelope'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
       security:
         - bearerAuth: []
         - clientId: []

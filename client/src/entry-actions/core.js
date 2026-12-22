@@ -10,6 +10,8 @@ const logout = () => ({
   payload: {},
 });
 
+const fetchCoreSettings = () => ({ type: EntryActionTypes.CORE_SETTINGS_FETCH, payload: {} });
+
 const updateCoreSettings = (data) => ({
   type: EntryActionTypes.CORE_SETTINGS_UPDATE,
   payload: { data },
@@ -25,6 +27,7 @@ const handleCoreSettingsUpdate = (data) => ({
 export default {
   initializeCore,
   logout,
+  fetchCoreSettings,
   updateCoreSettings,
   handleCoreSettingsUpdate,
 };

@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import clsx from 'clsx';
 import PropTypes from 'prop-types';
 
-import logo from '../../assets/images/4gaLogo512w.png';
+import logo from '../../assets/images/partner-mark.png';
 import Paths from '../../constants/Paths';
 import User from '../User';
 import UserPopup from '../UserPopup';
@@ -62,6 +62,8 @@ const Header = React.memo(
           return t('common.settingsAuthentication');
         case Paths.SETTINGS_ABOUT:
           return t('common.settingsAbout');
+        case Paths.SETTINGS_ROLES:
+          return t('common.roles');
         case Paths.SETTINGS_INSTANCE:
           return t('common.settingsInstance');
         case Paths.SETTINGS_USERS:

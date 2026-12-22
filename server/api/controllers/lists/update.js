@@ -45,7 +45,10 @@ module.exports = {
       throw Errors.LIST_NOT_FOUND; // Forbidden
     }
 
-    if (boardMembership.role !== BoardMembership.Roles.EDITOR) {
+    const needsEdit = ['name', 'isCollapsed', 'isCompleted'].some((key) => inputs[key] !== undefined);
+    if (!currentUser.isAdmin && needsEdit && !(await sails.helpers.boardMemberships.can.with({ membership: boardMembership, permission: 'listEdit', listId: list.id }))) throw Errors.NOT_ENOUGH_RIGHTS;
+
+    if (!currentUser.isAdmin && !(await sails.helpers.boardMemberships.can.with({ membership: boardMembership, permission: inputs.position !== undefined ? 'listMove' : 'listEdit', listId: list.id }))) {
       throw Errors.NOT_ENOUGH_RIGHTS;
     }
 

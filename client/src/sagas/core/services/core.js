@@ -164,6 +164,15 @@ export function* fetchCoreSettingsPublic() {
   yield put(actions.fetchCoreSettingsPublic(coreSettings));
 }
 
+export function* fetchCoreSettings() {
+  try {
+    const { item } = yield call(request, api.getCoreSettingsPublic);
+    yield put(actions.handleCoreSettingsUpdate(item));
+  } catch (error) {
+    yield put(actions.updateCoreSettings.failure(error));
+  }
+}
+
 export function* updateCoreSettings(data) {
   const currentCoreSettings = yield select(selectors.selectCoreSettings);
   yield put(actions.updateCoreSettings(data));
@@ -189,6 +198,7 @@ export default {
   changeCoreLanguage,
   logout,
   fetchCoreSettingsPublic,
+  fetchCoreSettings,
   updateCoreSettings,
   handleCoreSettingsUpdate,
 };

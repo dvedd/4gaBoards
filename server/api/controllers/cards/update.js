@@ -102,14 +102,6 @@ module.exports = {
       throw Errors.CARD_NOT_FOUND; // Forbidden
     }
 
-    const isEditor = boardMembership.role === BoardMembership.Roles.EDITOR;
-    if (!isEditor) {
-      const allowedOnlyIsSubscribed = Object.keys(inputs).every((key) => ['id', 'isSubscribed'].includes(key));
-      if (!allowedOnlyIsSubscribed) {
-        throw Errors.NOT_ENOUGH_RIGHTS;
-      }
-    }
-
     let nextBoard;
     if (!_.isUndefined(inputs.boardId)) {
       ({ board: nextBoard } = await sails.helpers.boards.getProjectPath(inputs.boardId).intercept('pathNotFound', () => Errors.BOARD_NOT_FOUND));
@@ -123,7 +115,7 @@ module.exports = {
         throw Errors.BOARD_NOT_FOUND; // Forbidden
       }
 
-      if (boardMembership.role !== BoardMembership.Roles.EDITOR) {
+      if (!(await sails.helpers.boardMemberships.can.with({ membership: boardMembership, permission: 'move' }))) {
         throw Errors.NOT_ENOUGH_RIGHTS;
       }
     }
@@ -150,6 +142,19 @@ module.exports = {
         throw Errors.ATTACHMENT_NOT_FOUND; // Forbidden
       }
     }
+
+    const isMove = ['listId', 'boardId', 'position'].some((key) => inputs[key] !== undefined);
+    const isEdit = ['coverAttachmentId', 'name', 'description', 'dueDate', 'timer'].some((key) => inputs[key] !== undefined);
+    const sourceMembership = await BoardMembership.findOne({ boardId: board.id, userId: currentUser.id });
+    const permissions = [...(isMove ? ['move'] : []), ...(isEdit ? ['edit'] : [])];
+    const allowed = await Promise.all(
+      permissions.map(async (permission) => {
+        const sourceAllowed = await sails.helpers.boardMemberships.can.with({ membership: sourceMembership, permission, listId: card.listId });
+        const targetAllowed = !isMove || (await sails.helpers.boardMemberships.can.with({ membership: boardMembership, permission, listId: nextList ? nextList.id : card.listId }));
+        return sourceAllowed && targetAllowed;
+      }),
+    );
+    if (allowed.includes(false)) throw Errors.NOT_ENOUGH_RIGHTS;
 
     const values = _.pick(inputs, ['coverAttachmentId', 'position', 'name', 'description', 'dueDate', 'timer', 'isSubscribed']);
 

@@ -2,7 +2,6 @@ import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 
 import ListView from '../components/Board/ListView';
-import { BoardMembershipRoles } from '../constants/Enums';
 import entryActions from '../entry-actions';
 import { push } from '../lib/redux-router';
 import selectors from '../selectors';
@@ -69,8 +68,7 @@ const makeMapStateToProps = () => {
     const boardMemberships = selectors.selectMembershipsForCurrentBoard(state);
     const { listViewStyle, listViewColumnVisibility, listViewFitScreen, listViewItemsPerPage, showFullDueDates, selfAssignBySpacebar, rightClickContextMenu } = selectors.selectCurrentUserPrefs(state);
     const currentCardIndex = filteredCards.findIndex((card) => card.id === currentCardId);
-    const currentUserMembership = selectors.selectCurrentUserMembershipForCurrentBoard(state);
-    const isCurrentUserEditor = !!currentUserMembership && currentUserMembership.role === BoardMembershipRoles.EDITOR;
+    const isCurrentUserEditor = selectors.selectCanManageLists(state, 'listCreate');
     const { preferredDetailsFont } = selectors.selectCurrentUserPrefs(state);
     const pathname = selectors.selectPathname(state);
     const currentUserId = selectors.selectCurrentUserId(state);
@@ -93,6 +91,8 @@ const makeMapStateToProps = () => {
       rightClickContextMenu,
       currentCardIndex,
       canEdit: isCurrentUserEditor,
+      canCreate: lists.some((list) => selectors.selectCanForList(state, list.id, 'create')),
+      createLists: lists.filter((list) => selectors.selectCanForList(state, list.id, 'create')),
       preferredDetailsFont,
       pathname,
       currentUserId,
