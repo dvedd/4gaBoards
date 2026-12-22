@@ -2,6 +2,7 @@ const { Scopes: ActionScopes } = require('./Action');
 
 const actionScopes = Object.values(ActionScopes);
 const actionScopesSet = new Set(actionScopes);
+const defaultNotificationTypes = [ActionScopes.CARD, ActionScopes.TASK, ActionScopes.COMMENT, ActionScopes.ATTACHMENT];
 
 /**
  * UserPrefs.js
@@ -256,7 +257,7 @@ module.exports = {
     },
     emailNotificationsTypes: {
       type: 'json',
-      defaultsTo: actionScopes.filter((s) => s !== ActionScopes.INSTANCE && s !== ActionScopes.USER),
+      defaultsTo: defaultNotificationTypes,
       columnName: 'email_notifications_types',
       custom: (value) => Array.isArray(value) && new Set(value).size === value.length && value.every((v) => actionScopesSet.has(v)),
     },
@@ -273,7 +274,7 @@ module.exports = {
     },
     notificationTypes: {
       type: 'json',
-      defaultsTo: actionScopes.filter((s) => s !== ActionScopes.INSTANCE && s !== ActionScopes.USER),
+      defaultsTo: defaultNotificationTypes,
       columnName: 'notification_types',
       custom: (value) => Array.isArray(value) && new Set(value).size === value.length && value.every((v) => actionScopesSet.has(v)),
     },

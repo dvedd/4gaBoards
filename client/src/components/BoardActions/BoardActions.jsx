@@ -6,6 +6,7 @@ import pick from 'lodash/pick';
 import PropTypes from 'prop-types';
 
 import Paths from '../../constants/Paths';
+import BoardGroupSelectStep from '../../containers/BoardGroupSelectStepContainer';
 import MembershipPermissionsSelectStep from '../../containers/MembershipPermissionsSelectStepContainer';
 import BoardActionsPopup from '../BoardActionsPopup';
 import CardSearch from '../CardSearch';
@@ -107,6 +108,8 @@ const BoardActions = React.memo(
             allUsers={allUsers}
             permissionsSelectStep={MembershipPermissionsSelectStep}
             canEdit={isProjectManager}
+            canEditPermissions={isProjectManager || isAdmin}
+            groupSelectStep={isAdmin ? BoardGroupSelectStep : undefined}
             canDrag={canEdit}
             onCreate={onMembershipCreate}
             onUpdate={onMembershipUpdate}

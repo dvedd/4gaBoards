@@ -1,3 +1,5 @@
+const groups = require('../../../utils/groups');
+
 module.exports = {
   inputs: {
     record: {
@@ -47,6 +49,8 @@ module.exports = {
     });
 
     if (user) {
+      await groups.removeDeletedUser(user.id, currentUser);
+
       /* const projectIds = await sails.helpers.users.getManagerProjectIds(user.id);
 
       const userIds = _.union(

@@ -3,6 +3,8 @@ const path = require('path');
 const rimraf = require('rimraf');
 const { v4: uuid } = require('uuid');
 
+const groups = require('../../../utils/groups');
+
 const valuesValidator = (value) => {
   if (!_.isPlainObject(value)) {
     return false;
@@ -135,6 +137,8 @@ module.exports = {
       );
 
     if (user) {
+      if (user.isAdmin && !inputs.record.isAdmin) await groups.detachAdministrator(user.id, currentUser);
+
       if (!_.isUndefined(values.password)) {
         await Session.update({ userId: user.id, deletedAt: null }).set({
           deletedAt: new Date().toUTCString(),

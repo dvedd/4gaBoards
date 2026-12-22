@@ -24,7 +24,7 @@ module.exports = {
       throw Errors.BOARD_NOT_FOUND;
     }
 
-    const isProjectManager = await sails.helpers.users.isProjectManager(currentUser.id, board.projectId);
+    const isProjectManager = await sails.helpers.users.canManageBoard.with({ user: currentUser, board });
 
     if (!isProjectManager) {
       throw Errors.BOARD_NOT_FOUND; // Forbidden

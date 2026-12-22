@@ -45,11 +45,12 @@ updateList.success = (list) => ({
   },
 });
 
-updateList.failure = (id, error) => ({
+updateList.failure = (id, error, list) => ({
   type: ActionTypes.LIST_UPDATE__FAILURE,
   payload: {
     id,
     error,
+    list,
   },
 });
 

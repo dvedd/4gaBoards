@@ -170,7 +170,7 @@ export const selectFilteredProjectsWithDetailsForCurrentUser = createSelector(
             activities: getActivities(boardModel),
             mailTokens,
             mailTokenCount: mailTokens.length,
-            canEdit: role === BoardMembershipRoles.EDITOR,
+            canEdit: (!!User.withId(currentUserId)?.isAdmin && !!membership) || role === BoardMembershipRoles.EDITOR,
             boardMembershipId: id,
             hideCompletedLists,
           };
@@ -226,7 +226,15 @@ export const selectProjectsToListsForCurrentUser = createSelector(
         lists: boardModel
           .getOrderedListsQuerySet()
           .toRefArray()
-          .filter((list) => can(boardModel.getMembershipModelForUser(id)?.ref, 'move', list.id, boardModel.getOrderedListsQuerySet().toRefArray(), Core.withId(0)?.boardRoles || [])),
+          .filter((list) =>
+            can(
+              boardModel.getMembershipModelForUser(id) && { ...boardModel.getMembershipModelForUser(id).ref, isAdmin: userModel.isAdmin },
+              'move',
+              list.id,
+              boardModel.getOrderedListsQuerySet().toRefArray(),
+              Core.withId(0)?.boardRoles || [],
+            ),
+          ),
       })),
     }));
   },

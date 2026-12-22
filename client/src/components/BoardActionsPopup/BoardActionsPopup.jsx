@@ -2,6 +2,7 @@ import React, { useEffect, useCallback, useRef } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import PropTypes from 'prop-types';
 
+import BoardMembersStep from '../../containers/BoardMembersStepContainer';
 import { useSteps } from '../../hooks';
 import { ActivityStep } from '../ActivityPopup';
 import { BoardBackgroundStep } from '../BoardBackgroundPopup';
@@ -17,6 +18,7 @@ import { Button, ButtonVariant, IconType, Popup, withPopup } from '../Utils';
 import * as s from './BoardActionsPopup.module.scss';
 
 const StepTypes = {
+  MEMBERS: 'MEMBERS',
   RENAME: 'RENAME',
   BACKGROUND: 'BACKGROUND',
   GITHUB: 'GITHUB',
@@ -120,6 +122,8 @@ const BoardActionsStep = React.memo(
 
     if (step) {
       switch (step.type) {
+        case StepTypes.MEMBERS:
+          return <BoardMembersStep boardId={board.id} onBack={handleBack} onClose={onClose} />;
         case StepTypes.RENAME:
           return (
             <RenameStep
@@ -207,6 +211,7 @@ const BoardActionsStep = React.memo(
 
     return (
       <>
+        {(isAdmin || isProjectManager) && <Button variant={ButtonVariant.PopupContext} content="Участники доски" icon={IconType.Users} onClick={() => openStep(StepTypes.MEMBERS)} />}
         {isProjectManager && <Button variant={ButtonVariant.PopupContext} content={t('common.renameBoard', { context: 'title' })} icon={IconType.Pencil} onClick={() => openStep(StepTypes.RENAME)} />}
         {isProjectManager && <Button variant={ButtonVariant.PopupContext} content={t('common.connections', { context: 'title' })} icon={IconType.GitHub} onClick={() => openStep(StepTypes.GITHUB)} />}
         {isProjectManager && <Button variant={ButtonVariant.PopupContext} content={t('common.setBackgroundAndThumbnail')} icon={IconType.Image} onClick={() => openStep(StepTypes.BACKGROUND)} />}

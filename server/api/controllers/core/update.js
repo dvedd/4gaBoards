@@ -1,4 +1,5 @@
 const boardRoles = require('../../../utils/board-roles');
+const groups = require('../../../utils/groups');
 const { getRequestPublicUrl } = require('../../../utils/public-urls');
 
 const Errors = {
@@ -8,6 +9,7 @@ const Errors = {
 
 module.exports = {
   inputs: {
+    groupOperation: { type: 'json', custom: groups.validate },
     boardRoles: { type: 'json', custom: boardRoles.validate },
     registrationEnabled: {
       type: 'boolean',
@@ -46,6 +48,8 @@ module.exports = {
     if (!currentUser.isAdmin) {
       throw Errors.INSUFFICIENT_PERMISSIONS;
     }
+
+    if (inputs.groupOperation !== undefined) return { item: { id: '0', groups: await groups.execute(inputs.groupOperation, currentUser, this.req) } };
 
     let core = await Core.findOne({ id: 0 });
     if (!core) {

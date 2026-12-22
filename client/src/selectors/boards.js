@@ -237,7 +237,7 @@ export const selectListIdsForCurrentBoard = createSelector(
     }
 
     const boardMembershipModel = boardModel.getMembershipModelForUser(currentUserId);
-    const { hideCompletedLists } = boardMembershipModel;
+    const { hideCompletedLists = false } = boardMembershipModel || {};
 
     return boardModel
       .getOrderedListsQuerySet()
@@ -413,13 +413,30 @@ export const makeSelectNotificationsTotalByBoardId = () =>
 
 export const selectNotificationsTotalByBoardId = makeSelectNotificationsTotalByBoardId();
 
+export const selectCanManageCurrentBoard = createSelector(
+  orm,
+  (state) => selectPath(state).boardId,
+  (state) => selectCurrentUserId(state),
+  ({ Board, User }, boardId, userId) => {
+    if (!boardId) return false;
+    const board = Board.withId(boardId);
+    return !!board && (board.project?.hasManagerForUser(userId) || (!!User.withId(userId)?.isAdmin && board.hasMembershipForUser(userId)));
+  },
+);
+
 export const selectCanForCard = (state, id, permission = 'edit') => {
   const session = orm.session(state.orm);
   const card = session.Card.withId(id);
   if (!card) return false;
   const userId = selectCurrentUserId(state);
   const membership = session.BoardMembership.filter({ boardId: card.boardId, userId }).first();
-  return can(membership?.ref, permission, card.listId, session.List.filter({ boardId: card.boardId }).toRefArray(), session.Core.withId(0)?.boardRoles || []);
+  return can(
+    membership && { ...membership.ref, isAdmin: session.User.withId(userId)?.isAdmin },
+    permission,
+    card.listId,
+    session.List.filter({ boardId: card.boardId }).toRefArray(),
+    session.Core.withId(0)?.boardRoles || [],
+  );
 };
 
 export const selectCanForList = (state, id, permission) => {
@@ -427,18 +444,28 @@ export const selectCanForList = (state, id, permission) => {
   const list = session.List.withId(id);
   if (!list) return false;
   const membership = session.BoardMembership.filter({ boardId: list.boardId, userId: selectCurrentUserId(state) }).first();
-  return can(membership?.ref, permission, id, session.List.filter({ boardId: list.boardId }).toRefArray(), session.Core.withId(0)?.boardRoles || []);
+  return can(
+    membership && { ...membership.ref, isAdmin: session.User.withId(selectCurrentUserId(state))?.isAdmin },
+    permission,
+    id,
+    session.List.filter({ boardId: list.boardId }).toRefArray(),
+    session.Core.withId(0)?.boardRoles || [],
+  );
 };
 
-export const selectCanManageLists = (state, permission, listId) => {
+export const selectCanManageLists = (state, permission, listId, position) => {
   const session = orm.session(state.orm);
   const userId = selectCurrentUserId(state);
-  const membership = session.BoardMembership.filter({ boardId: selectPath(state).boardId, userId }).first();
+  const boardId = listId ? session.List.withId(listId)?.boardId : selectPath(state).boardId;
+  if (!boardId) return false;
+  const membership = session.BoardMembership.filter({ boardId, userId }).first();
   if (!membership) return false;
-  return session.User.withId(userId)?.isAdmin || can(membership.ref, permission, listId, session.List.filter({ boardId: membership.boardId }).toRefArray(), session.Core.withId(0)?.boardRoles || []);
+  const nextPosition = permission === 'listCreate' ? Infinity : position;
+  return can({ ...membership.ref, isAdmin: session.User.withId(userId)?.isAdmin }, permission, listId, session.List.filter({ boardId }).toRefArray(), session.Core.withId(0)?.boardRoles || [], nextPosition);
 };
 
 export default {
+  selectCanManageCurrentBoard,
   selectCanManageLists,
   selectCanForCard,
   selectCanForList,

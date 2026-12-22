@@ -1,4 +1,22 @@
 :global(#app) {
+  .summary {
+    margin: 12px 0;
+    padding: 12px;
+    border: 1px solid var(--borderVivid);
+    border-radius: 6px;
+    color: var(--text1);
+    font-size: 13px;
+    line-height: 1.6;
+    details { margin-top: 6px; }
+    summary { cursor: pointer; }
+    ul { list-style: none; margin: 6px 0 0; padding: 0; }
+  }
+  .fields {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
   .choices {
     display: grid;
     gap: 8px;
@@ -19,6 +37,7 @@
     border-color: var(--text3);
     background: var(--backgroundPopupHover);
   }
+  .roleDot { display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; }
   .menuItemTitle {
     font-weight: 600;
   }

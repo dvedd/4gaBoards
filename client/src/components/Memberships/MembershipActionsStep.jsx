@@ -1,18 +1,24 @@
 import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
+import { connect } from 'react-redux';
 import pick from 'lodash/pick';
 import PropTypes from 'prop-types';
 
+import BoardGroupSelectStep from '../../containers/BoardGroupSelectStepContainer';
+import MembershipAccessSummary from '../../containers/MembershipAccessSummaryContainer';
 import { useSteps } from '../../hooks';
+import selectors from '../../selectors';
 import DeleteStep from '../DeleteStep';
 import User from '../User';
 import { Button, ButtonVariant, Icon, IconType, IconSize } from '../Utils';
+import MembershipPermissionRows from './MembershipPermissionRows';
 import RoleBadge from './RoleBadge';
 
 import * as s from './MembershipActionsStep.module.scss';
 
 const StepTypes = {
   EDIT_PERMISSIONS: 'EDIT_PERMISSIONS',
+  GROUP_PERMISSIONS: 'GROUP_PERMISSIONS',
   DELETE: 'DELETE',
 };
 
@@ -29,6 +35,8 @@ const MembershipActionsStep = React.memo(
     deleteConfirmationContent,
     deleteConfirmationButtonContent,
     canEdit,
+    canEditGroup,
+    canDelete,
     canLeave,
     onUpdate,
     onDelete,
@@ -65,12 +73,16 @@ const MembershipActionsStep = React.memo(
 
     if (step) {
       switch (step.type) {
+        case StepTypes.GROUP_PERMISSIONS:
+          return <BoardGroupSelectStep boardGroupId={membership.boardGroupId} onBack={handleBack} onClose={onClose} />;
         case StepTypes.EDIT_PERMISSIONS: {
           const PermissionsSelectStep = permissionsSelectStep;
 
           return (
             <PermissionsSelectStep
+              membershipId={membership.id}
               defaultData={pick(membership, ['role', 'roleId', 'columnLimit', 'canComment'])}
+              hideColumnLimit={!!membership.boardGroupId}
               title="common.editPermissions"
               buttonContent="common.save"
               onSelect={handleRoleSelect}
@@ -121,10 +133,23 @@ const MembershipActionsStep = React.memo(
             )}
           </div>
         </span>
-        {permissionsSelectStep && canEdit && <Button variant={ButtonVariant.Popup} content={t('common.editPermissions')} onClick={handleEditPermissionsClick} />}
+        {permissionsSelectStep && (
+          <MembershipPermissionRows membership={membership} canEdit={canEdit} canEditGroup={canEditGroup} onEditGroup={() => openStep(StepTypes.GROUP_PERMISSIONS)} onEditRole={handleEditPermissionsClick} />
+        )}
+        {permissionsSelectStep && <MembershipAccessSummary membership={membership} />}
+        {membership.boardGroupId && membership.isRoleOverridden && canEdit && (
+          <Button
+            variant={ButtonVariant.Popup}
+            content="Наследовать права группы"
+            onClick={() => {
+              onUpdate({ inheritGroupRole: true });
+              onClose();
+            }}
+          />
+        )}
         {membership.user.isCurrent
           ? canLeave && <Button variant={ButtonVariant.Popup} content={t(leaveButtonContent)} onClick={handleDeleteClick} />
-          : canEdit && <Button variant={ButtonVariant.Popup} content={t(deleteButtonContent)} onClick={handleDeleteClick} />}
+          : canEdit && canDelete && <Button variant={ButtonVariant.Popup} content={t(deleteButtonContent)} onClick={handleDeleteClick} />}
       </div>
     );
   },
@@ -142,6 +167,8 @@ MembershipActionsStep.propTypes = {
   deleteConfirmationContent: PropTypes.string,
   deleteConfirmationButtonContent: PropTypes.string,
   canEdit: PropTypes.bool.isRequired,
+  canEditGroup: PropTypes.bool,
+  canDelete: PropTypes.bool,
   canLeave: PropTypes.bool.isRequired,
   onUpdate: PropTypes.func,
   onDelete: PropTypes.func.isRequired,
@@ -150,6 +177,8 @@ MembershipActionsStep.propTypes = {
 };
 
 MembershipActionsStep.defaultProps = {
+  canEditGroup: false,
+  canDelete: true,
   permissionsSelectStep: undefined,
   leaveButtonContent: 'common.leaveBoard',
   leaveConfirmationTitle: 'common.leaveBoard',
@@ -163,4 +192,12 @@ MembershipActionsStep.defaultProps = {
   onBack: undefined,
 };
 
-export default MembershipActionsStep;
+const mapStateToProps = (state, { membership, permissionsSelectStep }) => {
+  const current = permissionsSelectStep ? selectors.selectBoardMembershipById(state, membership.id) : null;
+  return {
+    membership: current ? { ...membership, ...current } : membership,
+    canEditGroup: !!selectors.selectCurrentUser(state)?.isAdmin,
+  };
+};
+
+export default connect(mapStateToProps)(MembershipActionsStep);

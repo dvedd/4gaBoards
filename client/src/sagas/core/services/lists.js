@@ -45,13 +45,16 @@ export function* handleListCreate(list) {
 }
 
 export function* updateList(id, data) {
+  if (data.position !== undefined && !(yield select(selectors.selectCanManageLists, 'listMove', id, data.position))) return;
+  const previous = yield select(selectors.selectListById, id);
+
   yield put(actions.updateList(id, data));
 
   let list;
   try {
     ({ item: list } = yield call(request, api.updateList, id, data));
   } catch (error) {
-    yield put(actions.updateList.failure(id, error));
+    yield put(actions.updateList.failure(id, error, previous));
     return;
   }
 

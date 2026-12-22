@@ -18,6 +18,10 @@ module.exports = {
     //  ╠═╝╠╦╝║║║║║ ║ ║╚╗╔╝║╣ ╚═╗
     //  ╩  ╩╚═╩╩ ╩╩ ╩ ╩ ╚╝ ╚═╝╚═╝
 
+    boardGroupId: { model: 'BoardGroup', columnName: 'board_group_id' },
+    groupColor: { type: 'string', allowNull: true, columnName: 'group_color' },
+    groupName: { type: 'string', allowNull: true, columnName: 'group_name' },
+    isRoleOverridden: { type: 'boolean', defaultsTo: false, columnName: 'is_role_overridden' },
     roleId: { model: 'BoardRole', columnName: 'role_id' },
     rolePermissions: { type: 'json', columnName: 'role_permissions' },
     columnLimit: { type: 'number', allowNull: true, columnName: 'column_limit' },

@@ -25,6 +25,7 @@ function Static({ path, projectId, cardId, board }) {
       Paths.SETTINGS_AUTHENTICATION,
       Paths.SETTINGS_ABOUT,
       Paths.SETTINGS_INSTANCE,
+      Paths.SETTINGS_GROUPS,
       Paths.SETTINGS_ROLES,
       Paths.SETTINGS_USERS,
       Paths.SETTINGS_PROJECT,

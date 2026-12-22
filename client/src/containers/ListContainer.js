@@ -20,7 +20,7 @@ const makeMapStateToProps = () => {
     const boardMemberships = selectors.selectMembershipsForCurrentBoard(state);
     const isCurrentUserEditor = selectors.selectCanManageLists(state, 'listEdit', id);
     const activities = selectors.selectListActivitiesById(state, id);
-    const isManager = selectors.selectIsCurrentUserManagerForCurrentProject(state);
+    const isManager = selectors.selectCanManageCurrentBoard(state);
     const mailTokens = selectors.selectMailTokensByListId(state, id);
     const mailTokenCount = selectors.selectMailTokenCountByListId(state, id);
     const { mailServiceAvailable, mailServiceInboundEmail } = selectors.selectCoreSettings(state);

@@ -48,6 +48,7 @@ const SidebarBoard = React.memo(
     onTemplateDelete,
   }) => {
     const [t] = useTranslation();
+    const canManageBoard = isProjectManager || (isAdmin && !!board.boardMembershipId);
     const wrapperRef = useRef(null);
     const boardRef = useRef(null);
     const handleRef = useRef(null);
@@ -74,7 +75,7 @@ const SidebarBoard = React.memo(
         draggable({
           element: wrapper,
           dragHandle: handleRef.current || undefined,
-          canDrag: () => isPersisted && isProjectManager,
+          canDrag: () => isPersisted && canManageBoard,
           getInitialData: ({ input }) => ({
             ...data,
             height: boardElement.offsetHeight,
@@ -92,7 +93,7 @@ const SidebarBoard = React.memo(
             }),
         }),
       );
-    }, [id, projectId, index, isPersisted, key, isProjectManager]);
+    }, [id, projectId, index, isPersisted, key, canManageBoard]);
 
     useDropAnimation(boardRef, key);
 
@@ -119,18 +120,18 @@ const SidebarBoard = React.memo(
               boardRefsCurrent[id] = el;
             }}
           >
-            {isProjectManager && (
+            {canManageBoard && (
               <div ref={handleRef}>
                 <Button variant={ButtonVariant.Icon} title={t('common.reorderBoards')} className={clsx(s.reorderBoardsButton, s.hoverButton)}>
                   <Icon type={IconType.MoveUpDown} size={IconSize.Size13} />
                 </Button>
               </div>
             )}
-            <Link to={Paths.BOARDS.replace(':id', id)} className={clsx(ss.sidebarItemInner, !isProjectManager && s.boardCannotManage)}>
+            <Link to={Paths.BOARDS.replace(':id', id)} className={clsx(ss.sidebarItemInner, !canManageBoard && s.boardCannotManage)}>
               <Button variant={ButtonVariant.NoBackground} content={board.name} className={clsx(s.boardButton, ss.sidebarButton)} />
             </Link>
             {board.isGithubConnected &&
-              (isProjectManager ? (
+              (canManageBoard ? (
                 <ConnectionsPopup defaultData={pick(board, ['isGithubConnected', 'githubRepo'])} onUpdate={(data) => onUpdate(id, data)} offset={30} position="right-start">
                   <Icon
                     type={IconType.GitHub}
@@ -171,7 +172,7 @@ const SidebarBoard = React.memo(
               mailTokenCount={board.mailTokenCount}
               mailServiceAvailable={mailServiceAvailable}
               mailServiceInboundEmail={mailServiceInboundEmail}
-              isProjectManager={isProjectManager}
+              isProjectManager={canManageBoard}
               canEdit={board.canEdit}
               isFetching={board.isFetching}
               boardMembershipId={board.boardMembershipId}

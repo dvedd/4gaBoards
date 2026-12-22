@@ -19,7 +19,7 @@ const makeMapStateToProps = () => {
     const { projectId } = selectors.selectPath(state);
     const pathView = selectors.selectPathView(state);
     const allProjectsToLists = selectors.selectProjectsToListsForCurrentUser(state);
-    const isCurrentUserManager = selectors.selectIsCurrentUserManagerForCurrentProject(state);
+    const isCurrentUserManager = selectors.selectCanManageCurrentBoard(state);
     const boardMemberships = selectors.selectMembershipsForCurrentBoard(state);
     const boardAndCardMemberships = selectors.selectBoardAndCardMembershipsForCurrentCard(state);
     const boardAndTaskMemberships = selectors.selectBoardAndTaskMembershipsForCurrentCard(state);

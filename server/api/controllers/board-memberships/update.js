@@ -1,4 +1,5 @@
 const { assignmentValues } = require('../../../utils/board-roles');
+const groups = require('../../../utils/groups');
 
 const Errors = {
   BOARD_MEMBERSHIP_NOT_FOUND: { boardMembershipNotFound: 'Board membership not found' },
@@ -7,6 +8,7 @@ const Errors = {
 
 module.exports = {
   inputs: {
+    inheritGroupRole: { type: 'boolean' },
     columnLimit: { type: 'number', allowNull: true, custom: (value) => value === null || (Number.isInteger(value) && value > 0 && value <= 2147483647) },
     roleId: { type: 'string', regex: /^[0-9]+$/, allowNull: true },
     id: {
@@ -44,7 +46,7 @@ module.exports = {
 
     const isProjectManager = await sails.helpers.users.isProjectManager(currentUser.id, project.id);
 
-    if (!isProjectManager) {
+    if (!isProjectManager && !currentUser.isAdmin) {
       const isSelf = boardMembership.userId === currentUser.id;
       const onlySelfPrefs = Object.keys(inputs).every((key) => ['id', 'isSubscribed', 'hideCompletedLists'].includes(key));
 
@@ -57,11 +59,9 @@ module.exports = {
 
     if (inputs.roleId !== undefined || inputs.role !== undefined) Object.assign(values, await assignmentValues(inputs.roleId));
 
-    boardMembership = await sails.helpers.boardMemberships.updateOne.with({
-      values,
-      record: boardMembership,
-      currentUser,
-      request: this.req,
+    boardMembership = await groups.updateIndividual(boardMembership.id, values, inputs.inheritGroupRole, currentUser).catch((error) => {
+      if (error.insufficientPermissions) throw Errors.NOT_ENOUGH_RIGHTS;
+      throw error;
     });
 
     return {

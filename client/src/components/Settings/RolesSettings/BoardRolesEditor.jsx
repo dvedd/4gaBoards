@@ -8,7 +8,7 @@ import * as s from './BoardRolesEditor.module.scss';
 
 const cardLabels = { create: 'addCard', edit: 'editCard', move: 'moveCard_title', delete: 'deleteCard', comment: 'canComment' };
 const columnLabels = { listCreate: 'addList', listEdit: 'edit', listMove: 'move', listDelete: 'deleteList', ignoreColumnLimit: 'ignoreColumnLimit' };
-const emptyRole = () => ({ name: '', description: '', permissions: Object.fromEntries([...Object.keys(cardLabels), ...Object.keys(columnLabels)].map((key) => [key, false])) });
+const emptyRole = () => ({ name: '', color: '#eab308', description: '', permissions: Object.fromEntries([...Object.keys(cardLabels), ...Object.keys(columnLabels)].map((key) => [key, false])) });
 const roleProps = { role: PropTypes.object.isRequired, onChange: PropTypes.func.isRequired }; // eslint-disable-line react/forbid-prop-types
 
 function PermissionGroup({ role, labels, title, onChange }) {
@@ -27,6 +27,17 @@ function PermissionGroup({ role, labels, title, onChange }) {
   );
 }
 PermissionGroup.propTypes = { ...roleProps, labels: PropTypes.object.isRequired, title: PropTypes.string.isRequired }; // eslint-disable-line react/forbid-prop-types
+
+function RoleColor({ role, onChange }) {
+  const id = useId();
+  return (
+    <label htmlFor={`${id}-color`}>
+      Цвет роли
+      <input id={`${id}-color`} aria-label="Цвет роли" type="color" value={role.color || '#eab308'} onChange={(event) => onChange({ ...role, color: event.target.value })} />
+    </label>
+  );
+}
+RoleColor.propTypes = roleProps;
 
 function RoleFields({ role, onChange }) {
   const [t] = useTranslation();
@@ -49,27 +60,66 @@ function RoleFields({ role, onChange }) {
           onChange={(event) => onChange({ ...role, description: event.target.value })}
         />
       </label>
+      <RoleColor role={role} onChange={onChange} />
     </div>
   );
 }
 RoleFields.propTypes = roleProps;
 
-function RoleRow({ role, onChange, onDelete }) {
+function RoleOrder({ canMoveUp, canMoveDown, onMove }) {
+  return (
+    <div className={s.order}>
+      <Button type="button" variant={ButtonVariant.DefaultBorder} content="Выше" disabled={!canMoveUp} onClick={() => onMove(-1)} />
+      <Button type="button" variant={ButtonVariant.DefaultBorder} content="Ниже" disabled={!canMoveDown} onClick={() => onMove(1)} />
+    </div>
+  );
+}
+RoleOrder.propTypes = { canMoveUp: PropTypes.bool.isRequired, canMoveDown: PropTypes.bool.isRequired, onMove: PropTypes.func.isRequired };
+
+function RoleRow({ role, onChange, onDelete, canMoveUp, canMoveDown, onMove }) {
   const [t] = useTranslation();
+  const isStatic = role.builtinKey === 'viewer';
   return (
     <article className={s.role}>
-      <RoleFields role={role} onChange={onChange} />
-      <div className={s.groups}>
-        <PermissionGroup role={role} onChange={onChange} labels={cardLabels} title={t('common.card')} />
-        <PermissionGroup role={role} onChange={onChange} labels={columnLabels} title={t('common.list')} />
-      </div>
-      {!role.builtinKey && (
-        <Button type="button" variant={ButtonVariant.DefaultBorder} className={s.delete} content={t('common.delete')} icon={IconType.Trash} disabled={role.assignmentCount > 0} onClick={onDelete} />
+      {isStatic && <p>Наблюдатель — неизменяемая роль по умолчанию для новых участников.</p>}
+      <fieldset className={s.roleFields} disabled={isStatic}>
+        <RoleFields role={role} onChange={onChange} />
+        <div className={s.groups}>
+          <PermissionGroup role={role} onChange={onChange} labels={cardLabels} title={t('common.card')} />
+          <PermissionGroup role={role} onChange={onChange} labels={columnLabels} title={t('common.list')} />
+        </div>
+      </fieldset>
+      {!isStatic && (
+        <div className={s.rowActions}>
+          <RoleOrder canMoveUp={canMoveUp} canMoveDown={canMoveDown} onMove={onMove} />
+          <Button type="button" variant={ButtonVariant.DefaultBorder} className={s.delete} content={t('common.delete')} icon={IconType.Trash} disabled={role.assignmentCount > 0} onClick={onDelete} />
+        </div>
       )}
     </article>
   );
 }
-RoleRow.propTypes = { ...roleProps, onDelete: PropTypes.func.isRequired };
+RoleRow.propTypes = { ...roleProps, onDelete: PropTypes.func.isRequired, ...RoleOrder.propTypes };
+
+function RoleList({ roles, update, setDraft }) {
+  const move = (index, direction) => {
+    const next = [...roles];
+    [next[index], next[index + direction]] = [next[index + direction], next[index]];
+    setDraft(next);
+  };
+
+  return roles.map((role, index) => (
+    <RoleRow
+      key={role.id || `new:${index}`}
+      role={role}
+      onChange={(next) => update(index, next)}
+      onDelete={() => setDraft(roles.filter((_, i) => i !== index))}
+      canMoveUp={index > 1}
+      canMoveDown={index < roles.length - 1}
+      onMove={(direction) => move(index, direction)}
+    />
+  ));
+}
+RoleList.propTypes = { roles: PropTypes.array.isRequired, update: PropTypes.func.isRequired, setDraft: PropTypes.func.isRequired }; // eslint-disable-line react/forbid-prop-types
 
 function RoleActions({ dirty, valid, saving, onAdd, onReset, onSave }) {
   const [t] = useTranslation();
@@ -103,9 +153,7 @@ function BoardRolesEditor({ roles, saving, error, onSave }) {
   return (
     <section className={s.wrapper} aria-label={t('common.roles')} aria-busy={saving}>
       <fieldset className={s.roleList} disabled={saving}>
-        {draft.map((role, index) => (
-          <RoleRow key={role.id || `new:${index}`} role={role} onChange={(next) => update(index, next)} onDelete={() => setDraft(draft.filter((_, i) => i !== index))} />
-        ))}
+        <RoleList roles={draft} update={update} setDraft={setDraft} />
       </fieldset>
       {error && (
         <p className={s.error} role="alert">

@@ -8,10 +8,17 @@ export default class extends BaseModel {
 
   static fields = {
     id: attr(),
+    boardGroupId: attr(),
+    groupName: attr(),
+    groupColor: attr(),
+    isRoleOverridden: attr(),
     role: attr(),
     roleId: attr(),
     rolePermissions: attr(),
     columnLimit: attr(),
+    permissionsSaveVersion: attr({ getDefault: () => 0 }),
+    isSavingPermissions: attr({ getDefault: () => false }),
+    permissionsSaveError: attr({ getDefault: () => false }),
     canComment: attr(),
     isSubscribed: attr(),
     hideCompletedLists: attr(),
@@ -89,10 +96,23 @@ export default class extends BaseModel {
 
         break;
       case ActionTypes.BOARD_MEMBERSHIP_UPDATE:
-        BoardMembership.withId(payload.id).update(payload.data);
+        BoardMembership.withId(payload.id).update({ ...payload.data, isSavingPermissions: true, permissionsSaveError: false });
 
         break;
-      case ActionTypes.BOARD_MEMBERSHIP_UPDATE__SUCCESS:
+      case ActionTypes.BOARD_MEMBERSHIP_UPDATE__SUCCESS: {
+        const version = (BoardMembership.withId(payload.boardMembership.id)?.permissionsSaveVersion || 0) + 1;
+        BoardMembership.upsert({ ...payload.boardMembership, isSavingPermissions: false, permissionsSaveError: false, permissionsSaveVersion: version });
+
+        break;
+      }
+      case ActionTypes.BOARD_MEMBERSHIP_UPDATE__FAILURE: {
+        const version = (BoardMembership.withId(payload.id)?.permissionsSaveVersion || 0) + 1;
+        const status = { isSavingPermissions: false, permissionsSaveError: true, permissionsSaveVersion: version };
+        if (payload.boardMembership) BoardMembership.upsert({ ...payload.boardMembership, ...status });
+        else BoardMembership.withId(payload.id)?.update(status);
+
+        break;
+      }
       case ActionTypes.BOARD_MEMBERSHIP_UPDATE_HANDLE:
         BoardMembership.upsert(payload.boardMembership);
 

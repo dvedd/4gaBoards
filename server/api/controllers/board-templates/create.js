@@ -30,13 +30,13 @@ module.exports = {
   async fn(inputs) {
     const { currentUser } = this.req;
 
-    const { board, project } = await sails.helpers.boards.getProjectPath(inputs.boardId).intercept('pathNotFound', () => Errors.BOARD_NOT_FOUND);
+    const { board } = await sails.helpers.boards.getProjectPath(inputs.boardId).intercept('pathNotFound', () => Errors.BOARD_NOT_FOUND);
 
     const boardMembership = await BoardMembership.findOne({
       boardId: board.id,
       userId: currentUser.id,
     });
-    const isProjectManager = await sails.helpers.users.isProjectManager(currentUser.id, project.id);
+    const isProjectManager = await sails.helpers.users.canManageBoard.with({ user: currentUser, board });
 
     if (!isProjectManager && boardMembership?.role !== BoardMembership.Roles.EDITOR) {
       throw Errors.NOT_ENOUGH_RIGHTS;

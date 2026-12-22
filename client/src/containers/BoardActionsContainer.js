@@ -12,7 +12,7 @@ const mapStateToProps = (state) => {
   const isFiltered = selectors.selectIsFilteredForCurrentBoard(state);
   const filteredCardCount = selectors.selectFilteredCardsCountForCurrentBoard(state);
   const allUsers = selectors.selectUsers(state);
-  const isProjectManager = selectors.selectIsCurrentUserManagerForCurrentProject(state);
+  const isProjectManager = selectors.selectCanManageCurrentBoard(state);
   const { isAdmin } = selectors.selectCurrentUser(state);
   const memberships = selectors.selectMembershipsForCurrentBoard(state);
   const boardTemplates = selectors.selectBoardTemplatesForCurrentUser(state);
@@ -22,7 +22,7 @@ const mapStateToProps = (state) => {
   const filterLabels = selectors.selectFilterLabelsForCurrentBoard(state);
   const currentUserMembership = selectors.selectCurrentUserMembershipForCurrentBoard(state);
   const { id, isSubscribed, hideCompletedLists } = currentUserMembership ?? {};
-  const isCurrentUserEditor = can(currentUserMembership, 'edit', undefined, [], selectors.selectCoreSettings(state).boardRoles || []);
+  const isCurrentUserEditor = can(currentUserMembership && { ...currentUserMembership, isAdmin }, 'edit', undefined, [], selectors.selectCoreSettings(state).boardRoles || []);
   const currentBoard = selectors.selectCurrentBoard(state);
   const board = {
     ...currentBoard,

@@ -11,6 +11,7 @@ const validate = (roles) =>
       role.name.length <= 200 &&
       (role.id === undefined || /^[0-9]+$/.test(role.id)) &&
       (role.description === undefined || (typeof role.description === 'string' && role.description.length <= 2000)) &&
+      (role.color === undefined || (typeof role.color === 'string' && /^#[0-9a-f]{6}$/i.test(role.color))) &&
       role.permissions &&
       permissions.every((key) => typeof role.permissions[key] === 'boolean') &&
       (role.permissions.ignoreColumnLimit === undefined || typeof role.permissions.ignoreColumnLimit === 'boolean') &&
@@ -18,9 +19,13 @@ const validate = (roles) =>
   );
 
 const list = async () => {
-  const roles = await BoardRole.find().sort('name ASC');
+  const roles = await BoardRole.find().sort([{ position: 'ASC' }, { id: 'ASC' }]);
   return Promise.all(
-    roles.map(async (role) => ({ ...role, assignmentCount: await BoardMembership.count(role.builtinKey ? { or: [{ roleId: role.id }, { roleId: null, role: role.builtinKey }] } : { roleId: role.id }) })),
+    roles.map(async (role) => ({
+      ...role,
+      assignmentCount:
+        (await BoardGroup.count({ roleId: role.id })) + (await BoardMembership.count(role.builtinKey ? { or: [{ roleId: role.id }, { roleId: null, role: role.builtinKey }] } : { roleId: role.id })),
+    })),
   );
 };
 
@@ -29,12 +34,17 @@ const assignmentValues = async (roleId) => {
   const role = await BoardRole.findOne(roleId);
   if (!role) throw { notEnoughRights: 'Not enough rights' };
 
-  return { roleId: role.id, role: role.builtinKey || 'editor', rolePermissions: role.permissions };
+  return { roleId: role.id, role: role.builtinKey || 'editor', rolePermissions: role.permissions, ...(role.builtinKey === 'viewer' && { canComment: false }) };
 };
 
-const persistRole = async (role, currentUser, connection) => {
+const persistRole = async (role, position, currentUser, connection) => {
+  const existing = role.id && (await BoardRole.findOne(role.id).usingConnection(connection));
+  if (existing?.builtinKey === 'viewer') return existing;
+
   const values = {
+    position,
     name: role.name.trim(),
+    ...(role.color !== undefined && { color: role.color.toLowerCase() }),
     permissions: { ...role.permissions, ignoreColumnLimit: role.permissions.ignoreColumnLimit === true },
     description: (role.description || '').trim(),
     updatedById: currentUser.id,
@@ -51,17 +61,24 @@ const persistRole = async (role, currentUser, connection) => {
 };
 
 const persistRoles = async (roles, currentUser) => {
-  const previous = await BoardRole.find();
-  const removed = previous.filter((role) => !roles.some((next) => next.id === role.id));
   await sails.getDatastore().transaction(async (connection) => {
+    await sails.sendNativeQuery('SELECT pg_advisory_xact_lock(74248321)').usingConnection(connection);
+    const previous = await BoardRole.find().usingConnection(connection);
+    const removed = previous.filter((role) => !roles.some((next) => next.id === role.id));
     await Promise.all(
       removed.map(async (role) => {
-        if (role.builtinKey) throw { insufficientPermissions: 'Built-in roles cannot be deleted' };
-        if (await BoardMembership.count({ roleId: role.id }).usingConnection(connection)) throw { insufficientPermissions: 'Role is in use' };
+        if (role.builtinKey === 'viewer') throw { insufficientPermissions: 'The default viewer role cannot be deleted' };
+        if (
+          (await BoardMembership.count(role.builtinKey ? { or: [{ roleId: role.id }, { roleId: null, role: role.builtinKey }] } : { roleId: role.id }).usingConnection(connection)) ||
+          (await BoardGroup.count({ roleId: role.id }).usingConnection(connection))
+        )
+          throw { insufficientPermissions: 'Role is in use' };
         await BoardRole.destroyOne(role.id).usingConnection(connection);
       }),
     );
-    await Promise.all(roles.map((role) => persistRole(role, currentUser, connection)));
+    const viewer = previous.find((role) => role.builtinKey === 'viewer');
+    const ordered = roles.filter((role) => role.id !== viewer?.id);
+    await Promise.all(ordered.map((role, index) => persistRole(role, index + 1, currentUser, connection)));
   });
 };
 

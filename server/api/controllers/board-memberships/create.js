@@ -8,7 +8,7 @@ const Errors = {
 
 module.exports = {
   inputs: {
-    columnLimit: { type: 'number', allowNull: true, custom: (value) => value === null || (Number.isInteger(value) && value > 0 && value <= 2147483647) },
+    columnLimit: { type: 'number', defaultsTo: 3, allowNull: true, custom: (value) => value === null || (Number.isInteger(value) && value > 0 && value <= 2147483647) },
     roleId: { type: 'string', regex: /^[0-9]+$/, allowNull: true },
     boardId: {
       type: 'string',
@@ -23,7 +23,7 @@ module.exports = {
     role: {
       type: 'string',
       isIn: Object.values(BoardMembership.Roles),
-      required: true,
+      defaultsTo: BoardMembership.Roles.VIEWER,
     },
     canComment: {
       type: 'boolean',
@@ -44,7 +44,7 @@ module.exports = {
 
     const isProjectManager = await sails.helpers.users.isProjectManager(currentUser.id, board.projectId);
 
-    if (!isProjectManager) {
+    if (!currentUser.isAdmin && !isProjectManager) {
       throw Errors.BOARD_NOT_FOUND; // Forbidden
     }
 
@@ -56,7 +56,9 @@ module.exports = {
 
     const values = _.pick(inputs, ['role', 'columnLimit', 'canComment']);
 
-    if (inputs.roleId !== undefined || inputs.role !== undefined) Object.assign(values, await assignmentValues(inputs.roleId));
+    const roleId = inputs.roleId || (await BoardRole.findOne({ builtinKey: inputs.role }))?.id;
+    if (!roleId) throw { notEnoughRights: 'Not enough rights' };
+    Object.assign(values, await assignmentValues(roleId));
 
     const boardMembership = await sails.helpers.boardMemberships.createOne
       .with({

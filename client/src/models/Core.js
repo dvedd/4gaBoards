@@ -18,6 +18,9 @@ export default class extends BaseModel {
   static fields = {
     id: attr(),
     boardRoles: attr(),
+    groups: attr(),
+    isSavingGroups: attr({ getDefault: () => false }),
+    groupsSaveError: attr({ getDefault: () => false }),
     isSavingRoles: attr({ getDefault: () => false }),
     rolesSaveError: attr({ getDefault: () => false }),
     registrationEnabled: attr(),
@@ -60,22 +63,34 @@ export default class extends BaseModel {
           Core.upsert(item);
         }
         break;
+      case ActionTypes.USER_DELETE__SUCCESS:
+      case ActionTypes.USER_DELETE_HANDLE: {
+        const core = Core.withId(0);
+        if (core?.groups) core.update({ groups: core.groups.map((group) => ({ ...group, userIds: group.userIds.filter((id) => id !== payload.user.id) })) });
+
+        break;
+      }
       case ActionTypes.FETCH_CORE_SETTINGS_PUBLIC:
       case ActionTypes.CORE_SETTINGS_UPDATE__SUCCESS:
       case ActionTypes.CORE_SETTINGS_UPDATE_HANDLE:
         Core.upsert(normalizeCoreSettings(payload.data));
+        if (type === ActionTypes.CORE_SETTINGS_UPDATE__SUCCESS) Core.withId(0)?.update({ isSavingGroups: false, groupsSaveError: false });
         Core.withId(0)?.update({ isSavingRoles: false, rolesSaveError: false });
         break;
       case ActionTypes.CORE_SETTINGS_UPDATE: {
-        const { boardRoles, ...settings } = payload.data;
-        Core.withId(0)?.update({ ...normalizeCoreSettings(settings), ...(boardRoles !== undefined && { isSavingRoles: true, rolesSaveError: false }) });
+        const { boardRoles, groupOperation, ...settings } = payload.data;
+        Core.withId(0)?.update({
+          ...normalizeCoreSettings(settings),
+          ...(boardRoles !== undefined && { isSavingRoles: true, rolesSaveError: false }),
+          ...(groupOperation !== undefined && { isSavingGroups: true, groupsSaveError: false }),
+        });
         break;
       }
       case ActionTypes.CORE_SETTINGS_UPDATE__FAILURE:
         if (payload.data) {
           Core.upsert(normalizeCoreSettings(payload.data));
         }
-        Core.withId(0)?.update({ isSavingRoles: false, rolesSaveError: true });
+        Core.withId(0)?.update({ isSavingRoles: false, rolesSaveError: true, isSavingGroups: false, groupsSaveError: true });
 
         break;
       case ActionTypes.ACTIVITIES_INSTANCE_FETCH:

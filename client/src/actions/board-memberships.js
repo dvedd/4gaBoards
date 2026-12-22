@@ -88,11 +88,12 @@ updateBoardMembership.success = (boardMembership) => ({
   },
 });
 
-updateBoardMembership.failure = (id, error) => ({
+updateBoardMembership.failure = (id, error, boardMembership) => ({
   type: ActionTypes.BOARD_MEMBERSHIP_UPDATE__FAILURE,
   payload: {
     id,
     error,
+    boardMembership,
   },
 });
 

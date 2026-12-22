@@ -1,5 +1,10 @@
 import EntryActionTypes from '../constants/EntryActionTypes';
 
+const createBoardMembership = (boardId, data) => ({
+  type: EntryActionTypes.BOARD_MEMBERSHIP_CREATE,
+  payload: { boardId, data },
+});
+
 const createMembershipInCurrentBoard = (data) => ({
   type: EntryActionTypes.MEMBERSHIP_IN_CURRENT_BOARD_CREATE,
   payload: {
@@ -44,6 +49,7 @@ const handleBoardMembershipDelete = (boardMembership) => ({
 });
 
 export default {
+  createBoardMembership,
   createMembershipInCurrentBoard,
   handleBoardMembershipCreate,
   updateBoardMembership,

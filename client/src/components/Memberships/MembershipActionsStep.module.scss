@@ -50,6 +50,11 @@
     text-wrap: nowrap;
   }
 
+  .permissionRows { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--borderVivid); }
+  .permissionRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; }
+  .permissionValue { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+  .permissionValue small, .rowLabel { color: var(--text3); font-size: 12px; }
+  .rowControl { flex: 0 0 auto; width: auto; height: auto; padding: 6px 10px; }
   .role {
     margin-left: 8px;
     vertical-align: middle;
