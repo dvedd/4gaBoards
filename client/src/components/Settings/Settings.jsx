@@ -6,6 +6,7 @@ import Paths from '../../constants/Paths';
 import AboutSettingsContainer from '../../containers/Settings/AboutSettingsContainer';
 import AccountSettingsContainer from '../../containers/Settings/AccountSettingsContainer';
 import AuthenticationSettingsContainer from '../../containers/Settings/AuthenticationSettingsContainer';
+import GroupsSettingsContainer from '../../containers/Settings/GroupsSettingsContainer';
 import InstanceSettingsContainer from '../../containers/Settings/InstanceSettingsContainer';
 import PreferencesSettingsContainer from '../../containers/Settings/PreferencesSettingsContainer';
 import PreferencesSettingsThemeContainer from '../../containers/Settings/PreferencesSettingsThemeContainer';
@@ -36,6 +37,8 @@ const Settings = React.memo(({ path, isAdmin, isManager }) => {
         return `${t('common.settingsAuthentication')} | ${mainTitle}`;
       case Paths.SETTINGS_ABOUT:
         return `${t('common.settingsAbout')} | ${mainTitle}`;
+      case Paths.SETTINGS_GROUPS:
+        return `Группы | ${mainTitle}`;
       case Paths.SETTINGS_ROLES:
         return `${t('common.roles')} | ${mainTitle}`;
       case Paths.SETTINGS_INSTANCE:
@@ -66,6 +69,9 @@ const Settings = React.memo(({ path, isAdmin, isManager }) => {
       return <AuthenticationSettingsContainer />;
     case Paths.SETTINGS_ABOUT:
       return <AboutSettingsContainer />;
+    case Paths.SETTINGS_GROUPS:
+      if (!isAdmin) return <h1 className={s.text}>{t('common.cannotEditInstanceSettings')}</h1>;
+      return <GroupsSettingsContainer />;
     case Paths.SETTINGS_ROLES:
       if (!isAdmin) return <h1 className={s.text}>{t('common.cannotEditInstanceSettings')}</h1>;
       return <RolesSettingsContainer />;

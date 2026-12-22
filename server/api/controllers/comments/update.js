@@ -27,9 +27,9 @@ module.exports = {
     const path = await sails.helpers.comments.getProjectPath({ id: inputs.id }).intercept('pathNotFound', () => Errors.COMMENT_NOT_FOUND);
 
     let { comment } = path;
-    const { board, project } = path;
+    const { board } = path;
 
-    const isProjectManager = await sails.helpers.users.isProjectManager(currentUser.id, project.id);
+    const isProjectManager = await sails.helpers.users.canManageBoard.with({ user: currentUser, board });
 
     if (!isProjectManager) {
       if (comment.userId !== currentUser.id) {

@@ -1,4 +1,5 @@
 const boardRoles = require('../../../utils/board-roles');
+const groups = require('../../../utils/groups');
 const { getRequestPublicUrl } = require('../../../utils/public-urls');
 
 const Errors = {
@@ -27,6 +28,7 @@ module.exports = {
 
     return {
       item: {
+        groups: currentUser?.isAdmin ? await groups.list() : undefined,
         boardRoles: currentUser ? await boardRoles.list() : [],
         id: core.id,
         ssoRegistrationEnabled: core.ssoRegistrationEnabled,

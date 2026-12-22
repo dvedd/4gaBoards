@@ -380,6 +380,7 @@ paths:
         - core
       summary: 'core: show'
       operationId: coreShow
+      description: Returns instance settings. Authenticated administrators also receive item.groups with group id, name, description, color, userIds and board assignments (id, groupId, boardId, boardName, roleId, columnLimit). Anonymous and non-admin responses omit groups.
       responses:
         '200':
           description: Success
@@ -415,9 +416,49 @@ paths:
                 syncSsoAdminOnAuth:
                   type: boolean
                 allowedRegisterDomains: {}
+                groupOperation:
+                  type: object
+                  description: Admin-only atomic group operation. Administrators cannot belong to groups. Other users can belong to one group. Initial assignment replaces direct board permissions; later group updates preserve personal role overrides. Group column limits apply to all members. Membership changes are broadcast immediately. This operation is submitted separately from other core settings.
+                  additionalProperties: false
+                  required:
+                    - operation
+                  properties:
+                    operation:
+                      type: string
+                      enum: [createGroup, updateGroup, deleteGroup, addMember, removeMember, assignBoard, updateBoard, removeBoard]
+                      description: createGroup requires name and description and accepts an optional color; updateGroup also requires id and preserves color when omitted. deleteGroup requires id. addMember/removeMember require group id and userId. assignBoard requires group id, boardId, roleId and columnLimit. updateBoard requires board-group assignment id, roleId and columnLimit. removeBoard requires board-group assignment id. Only fields belonging to the selected operation are accepted.
+                    id:
+                      type: string
+                      pattern: ^[0-9]+$
+                    userId:
+                      type: string
+                      pattern: ^[0-9]+$
+                    boardId:
+                      type: string
+                      pattern: ^[0-9]+$
+                    roleId:
+                      type: string
+                      pattern: ^[0-9]+$
+                    name:
+                      type: string
+                      minLength: 1
+                      maxLength: 200
+                    description:
+                      type: string
+                      maxLength: 2000
+                    color:
+                      type: string
+                      pattern: '^#[0-9a-fA-F]{6}$'
+                      default: '#3b82f6'
+                      description: Optional group label color for createGroup/updateGroup. Omission on update preserves the existing color. Changes propagate to group members on assigned boards.
+                    columnLimit:
+                      type: integer
+                      nullable: true
+                      minimum: 1
+                      maximum: 2147483647
                 boardRoles:
                   type: array
-                  description: Global board role definitions, including editable built-in editor/viewer roles. Admin only. Assigned or built-in roles cannot be deleted. Column limits belong to individual board memberships.
+                  description: Ordered global board role definitions. Viewer is the immutable first role and the default for new members. Other roles, including Editor, are editable. Array order is saved for all role selectors. Admin only. Roles used by memberships or group assignments cannot be deleted, including assignments to empty groups. Column limits belong to board memberships or board-group assignments.
                   items:
                     type: object
                     required:
@@ -431,6 +472,11 @@ paths:
                         type: string
                         minLength: 1
                         maxLength: 200
+                      color:
+                        type: string
+                        pattern: '^#[0-9a-fA-F]{6}$'
+                        default: '#eab308'
+                        description: Role badge color. Omission on update preserves the existing color.
                       permissions:
                         type: object
                         required:
@@ -1657,6 +1703,7 @@ paths:
       tags:
         - boards
       summary: 'boards: show'
+      description: Global administrators who belong to the relevant board have board management rights, independently of the project manager. Existing ownership checks still apply.
       operationId: boardsShow
       parameters:
         - name: id
@@ -1691,6 +1738,7 @@ paths:
       tags:
         - boards
       summary: 'boards: update'
+      description: Global administrators who belong to the relevant board have board management rights, independently of the project manager. Existing ownership checks still apply.
       operationId: boardsUpdate
       parameters:
         - name: id
@@ -1743,6 +1791,7 @@ paths:
       tags:
         - boards
       summary: 'boards: delete'
+      description: Global administrators who belong to the relevant board have board management rights, independently of the project manager. Existing ownership checks still apply.
       operationId: boardsDelete
       parameters:
         - name: id
@@ -1773,6 +1822,7 @@ paths:
       tags:
         - boards
       summary: 'boards: update background image'
+      description: Global administrators who belong to the relevant board have board management rights, independently of the project manager. Existing ownership checks still apply.
       operationId: boardsUpdateBackgroundImage
       parameters:
         - name: id
@@ -1820,6 +1870,7 @@ paths:
       tags:
         - boards
       summary: 'boards: export'
+      description: Global administrators who belong to the relevant board have board management rights, independently of the project manager. Existing ownership checks still apply.
       operationId: boardsExport
       parameters:
         - name: id
@@ -1968,6 +2019,7 @@ paths:
       tags:
         - board-templates
       summary: 'board templates: index'
+      description: Global administrators who belong to the relevant board have board management rights, independently of the project manager. Existing ownership checks still apply.
       operationId: boardTemplatesIndex
       responses:
         '200':
@@ -2109,6 +2161,7 @@ paths:
       tags:
         - board-memberships
       summary: 'board memberships: create'
+      description: Administrators and project managers can add participants, including to empty boards. The default role is Viewer.
       operationId: boardMembershipsCreate
       parameters:
         - name: boardId
@@ -2128,6 +2181,7 @@ paths:
                   pattern: ^[0-9]+$
                 role:
                   type: string
+                  default: viewer
                 canComment:
                   type: boolean
                 roleId:
@@ -2136,6 +2190,7 @@ paths:
                   pattern: ^[0-9]+$
                   description: Global custom role ID. Null selects the supplied built-in role. Preferences-only updates preserve the existing role.
                 columnLimit:
+                  default: 3
                   type: integer
                   nullable: true
                   minimum: 1
@@ -2143,7 +2198,6 @@ paths:
                   description: First N columns accessible to this member on this board. Null means all columns. Preserved when the global role changes.
               required:
                 - userId
-                - role
       responses:
         '200':
           description: Success
@@ -2171,6 +2225,7 @@ paths:
         - board-memberships
       summary: 'board memberships: update'
       operationId: boardMembershipsUpdate
+      description: Individual board permissions may be changed by a system administrator or project manager. Group column limits are configured on the group assignment. Global administrators who belong to the relevant board have board management rights, independently of the project manager. Existing ownership checks still apply.
       parameters:
         - name: id
           in: path
@@ -2192,6 +2247,9 @@ paths:
                   type: boolean
                 hideCompletedLists:
                   type: boolean
+                inheritGroupRole:
+                  type: boolean
+                  description: Reset the personal role override to the board group's role. For group members, individual columnLimit cannot differ from the group's limit. Group role overrides do not survive removal from the group.
                 roleId:
                   type: string
                   nullable: true
@@ -2226,6 +2284,7 @@ paths:
       tags:
         - board-memberships
       summary: 'board memberships: delete'
+      description: Global administrators who belong to the relevant board have board management rights, independently of the project manager. Existing ownership checks still apply.
       operationId: boardMembershipsDelete
       parameters:
         - name: id
@@ -2379,6 +2438,7 @@ paths:
       tags:
         - lists
       summary: 'lists: create'
+      description: Global administrators who are board members have all board permissions and ignore N. Other members require listCreate permission. The insertion position must be within the first N columns unless the role ignores N.
       operationId: listsCreate
       parameters:
         - name: boardId
@@ -2425,12 +2485,12 @@ paths:
         - bearerAuth: []
         - clientId: []
           clientSecret: []
-      description: Requires board membership and the corresponding listCreate/listEdit/listMove/listDelete permission, or system administrator rights.
   /api/lists/{id}:
     patch:
       tags:
         - lists
       summary: 'lists: update'
+      description: Global administrators who are board members have all board permissions and ignore N. Other members require role permissions. With a column limit N, both the original column and the requested destination must be within the first N columns unless the role ignores N.
       operationId: listsUpdate
       parameters:
         - name: id
@@ -2473,11 +2533,11 @@ paths:
         - bearerAuth: []
         - clientId: []
           clientSecret: []
-      description: Requires board membership and the corresponding listCreate/listEdit/listMove/listDelete permission, or system administrator rights.
     delete:
       tags:
         - lists
       summary: 'lists: delete'
+      description: Global administrators who are board members have all board permissions and ignore N. Other members require listDelete permission and access to the column. Deleting a non-empty column also requires card deletion permission.
       operationId: listsDelete
       parameters:
         - name: id
@@ -2505,7 +2565,6 @@ paths:
         - bearerAuth: []
         - clientId: []
           clientSecret: []
-      description: Requires board membership and the corresponding listCreate/listEdit/listMove/listDelete permission, or system administrator rights.
   /api/lists/{listId}/cards:
     post:
       tags:
@@ -2942,6 +3001,7 @@ paths:
       tags:
         - mail-tokens
       summary: 'mail tokens: get list id'
+      description: Project managers and global administrators who belong to the relevant board can manage this board resource.
       operationId: mailTokensGetListId
       parameters:
         - name: token
@@ -3952,6 +4012,7 @@ paths:
       tags:
         - comments
       summary: 'comments: update'
+      description: Global administrators who belong to the relevant board have board management rights, independently of the project manager. Existing ownership checks still apply.
       operationId: commentsUpdate
       parameters:
         - name: id
@@ -3992,6 +4053,7 @@ paths:
       tags:
         - comments
       summary: 'comments: delete'
+      description: Global administrators who belong to the relevant board have board management rights, independently of the project manager. Existing ownership checks still apply.
       operationId: commentsDelete
       parameters:
         - name: id
@@ -4521,6 +4583,7 @@ paths:
       tags:
         - boards
       summary: 'boards: download'
+      description: Project managers and global administrators who belong to the relevant board can manage this board resource.
       operationId: boardsDownload
       parameters:
         - name: id

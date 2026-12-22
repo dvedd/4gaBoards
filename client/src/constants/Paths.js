@@ -17,6 +17,7 @@ const SETTINGS_PREFERENCES_THEME = `${Config.BASE_PATH}/settings/preferences/the
 const SETTINGS_ACCOUNT = `${Config.BASE_PATH}/settings/account`;
 const SETTINGS_AUTHENTICATION = `${Config.BASE_PATH}/settings/authentication`;
 const SETTINGS_ABOUT = `${Config.BASE_PATH}/settings/about`;
+const SETTINGS_GROUPS = `${Config.BASE_PATH}/settings/groups`;
 const SETTINGS_ROLES = `${Config.BASE_PATH}/settings/roles`;
 const SETTINGS_INSTANCE = `${Config.BASE_PATH}/settings/instance`;
 const SETTINGS_USERS = `${Config.BASE_PATH}/settings/users`;
@@ -42,6 +43,7 @@ export default {
   SETTINGS_AUTHENTICATION,
   SETTINGS_ABOUT,
   SETTINGS_INSTANCE,
+  SETTINGS_GROUPS,
   SETTINGS_ROLES,
   SETTINGS_USERS,
   SETTINGS_PROJECT,

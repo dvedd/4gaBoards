@@ -181,7 +181,7 @@ export function* updateCoreSettings(data) {
   try {
     ({ item: core } = yield call(request, api.updateCoreSettings, data));
   } catch (error) {
-    yield put(actions.updateCoreSettings.failure(error, currentCoreSettings));
+    yield put(actions.updateCoreSettings.failure(error, data.groupOperation ? undefined : currentCoreSettings));
     return;
   }
 

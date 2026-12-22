@@ -32,12 +32,11 @@ module.exports = {
       throw Errors.LIST_NOT_FOUND; // Forbidden
     }
 
-    if (!currentUser.isAdmin && !(await sails.helpers.boardMemberships.can.with({ membership: boardMembership, permission: 'listDelete', listId: list.id }))) {
+    if (!(await sails.helpers.boardMemberships.can.with({ membership: boardMembership, permission: 'listDelete', listId: list.id }))) {
       throw Errors.NOT_ENOUGH_RIGHTS;
     }
 
-    if (!currentUser.isAdmin && (await Card.count({ listId: list.id })) && !(await sails.helpers.boardMemberships.can.with({ membership: boardMembership, permission: 'delete', listId: list.id })))
-      throw Errors.NOT_ENOUGH_RIGHTS;
+    if ((await Card.count({ listId: list.id })) && !(await sails.helpers.boardMemberships.can.with({ membership: boardMembership, permission: 'delete', listId: list.id }))) throw Errors.NOT_ENOUGH_RIGHTS;
 
     list = await sails.helpers.lists.deleteOne.with({
       record: list,

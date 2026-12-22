@@ -80,6 +80,10 @@ export default class extends BaseModel {
         List.upsert(payload.list);
 
         break;
+      case ActionTypes.LIST_UPDATE__FAILURE:
+        if (payload.list && List.withId(payload.id)) List.upsert(payload.list);
+
+        break;
       case ActionTypes.LIST_UPDATE:
         List.withId(payload.id).update(payload.data);
 

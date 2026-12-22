@@ -16,6 +16,7 @@ const Memberships = React.memo(
     items,
     allUsers,
     permissionsSelectStep,
+    groupSelectStep,
     addTitle,
     leaveButtonContent,
     leaveConfirmationTitle,
@@ -26,6 +27,7 @@ const Memberships = React.memo(
     deleteConfirmationContent,
     deleteConfirmationButtonContent,
     canEdit,
+    canEditPermissions,
     canDrag,
     canLeaveIfLast,
     onCreate,
@@ -51,7 +53,8 @@ const Memberships = React.memo(
               deleteConfirmationTitle={deleteConfirmationTitle}
               deleteConfirmationContent={deleteConfirmationContent}
               deleteConfirmationButtonContent={deleteConfirmationButtonContent}
-              canEdit={canEdit}
+              canEdit={canEdit || canEditPermissions || (!!groupSelectStep && !!item.boardGroupId)}
+              canDelete={canEdit}
               canLeave={items.length > 1 || canLeaveIfLast}
               onUpdate={(data) => onUpdate(item.id, data)}
               onDelete={() => onDelete(item.id)}
@@ -60,7 +63,7 @@ const Memberships = React.memo(
             </MembershipActionsStep>
           </DraggableUser>
         ))}
-        {!canEdit && items.length > visibleMembersCount && (
+        {!canEdit && !canEditPermissions && !groupSelectStep && items.length > visibleMembersCount && (
           <Button
             variant={ButtonVariant.Icon}
             className={clsx(s.addUser, s.moreMembersButton, s.cannotEdit)}
@@ -72,7 +75,7 @@ const Memberships = React.memo(
             +{items.length - visibleMembersCount}
           </Button>
         )}
-        {canEdit && (
+        {(canEdit || canEditPermissions || groupSelectStep) && (
           <AddPopup
             memberships={items}
             users={allUsers}
@@ -86,9 +89,11 @@ const Memberships = React.memo(
             deleteConfirmationContent={deleteConfirmationContent}
             deleteConfirmationButtonContent={deleteConfirmationButtonContent}
             canEdit={canEdit}
+            canEditPermissions={canEditPermissions}
             canLeave={items.length > 1 || canLeaveIfLast}
             canLeaveIfLast={canLeaveIfLast}
             permissionsSelectStep={permissionsSelectStep}
+            groupSelectStep={groupSelectStep}
             title={addTitle}
             onCreate={onCreate}
             onUpdate={onUpdate}
@@ -109,7 +114,7 @@ const Memberships = React.memo(
             )}
           </AddPopup>
         )}
-        {canEdit && (
+        {(canEdit || canEditPermissions || groupSelectStep) && (
           <AddPopup
             memberships={items}
             users={allUsers}
@@ -123,9 +128,11 @@ const Memberships = React.memo(
             deleteConfirmationContent={deleteConfirmationContent}
             deleteConfirmationButtonContent={deleteConfirmationButtonContent}
             canEdit={canEdit}
+            canEditPermissions={canEditPermissions}
             canLeave={items.length > 1 || canLeaveIfLast}
             canLeaveIfLast={canLeaveIfLast}
             permissionsSelectStep={permissionsSelectStep}
+            groupSelectStep={groupSelectStep}
             title={addTitle}
             onCreate={onCreate}
             onUpdate={onUpdate}
@@ -145,6 +152,7 @@ const Memberships = React.memo(
 Memberships.propTypes = {
   items: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
   allUsers: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
+  groupSelectStep: PropTypes.elementType,
   permissionsSelectStep: PropTypes.elementType,
   addTitle: PropTypes.string,
   leaveButtonContent: PropTypes.string,
@@ -155,6 +163,7 @@ Memberships.propTypes = {
   deleteConfirmationTitle: PropTypes.string,
   deleteConfirmationContent: PropTypes.string,
   deleteConfirmationButtonContent: PropTypes.string,
+  canEditPermissions: PropTypes.bool,
   canEdit: PropTypes.bool.isRequired,
   canDrag: PropTypes.bool,
   canLeaveIfLast: PropTypes.bool,
@@ -165,6 +174,8 @@ Memberships.propTypes = {
 };
 
 Memberships.defaultProps = {
+  canEditPermissions: false,
+  groupSelectStep: undefined,
   permissionsSelectStep: undefined,
   addTitle: undefined,
   leaveButtonContent: undefined,

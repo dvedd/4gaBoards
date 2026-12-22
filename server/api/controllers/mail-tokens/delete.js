@@ -29,12 +29,12 @@ module.exports = {
       throw Errors.MAIL_TOKEN_NOT_FOUND;
     }
 
-    const { project } = await sails.helpers.mailTokens.getProjectPath(mailToken.id).intercept('pathNotFound', () => Errors.MISSING_RELATIONS);
+    const { project, board } = await sails.helpers.mailTokens.getProjectPath(mailToken.id).intercept('pathNotFound', () => Errors.MISSING_RELATIONS);
     if (!project) {
       throw Errors.PROJECT_NOT_FOUND;
     }
 
-    const isProjectManager = await sails.helpers.users.isProjectManager(currentUser.id, project.id);
+    const isProjectManager = await sails.helpers.users.canManageBoard.with({ user: currentUser, board });
     const isOwner = mailToken.userId === currentUser.id;
 
     if (!isOwner && !isProjectManager) {

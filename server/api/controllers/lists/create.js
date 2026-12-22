@@ -47,7 +47,7 @@ module.exports = {
       throw Errors.BOARD_NOT_FOUND; // Forbidden
     }
 
-    if (!currentUser.isAdmin && !(await sails.helpers.boardMemberships.can.with({ membership: boardMembership, permission: 'listCreate' }))) {
+    if (!(await sails.helpers.boardMemberships.can.with({ membership: boardMembership, permission: 'listCreate', position: inputs.position }))) {
       throw Errors.NOT_ENOUGH_RIGHTS;
     }
 

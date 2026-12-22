@@ -128,7 +128,7 @@ module.exports = {
       {
         boardId: board.id,
         userId: currentUser.id,
-        role: BoardMembership.Roles.EDITOR,
+        role: BoardMembership.Roles.VIEWER,
         isSubscribed: userPrefs?.subscribeToNewBoards || false,
         createdById: currentUser.id,
       },

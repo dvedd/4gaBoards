@@ -288,7 +288,13 @@ export default class extends BaseModel {
   }
 
   getOrderedMembershipsQuerySet() {
-    return this.memberships.orderBy('id');
+    const { User } = this.getClass().session;
+    return this.memberships
+      .filter(({ userId }) => {
+        const user = User.withId(userId);
+        return user && !user.deletedAt;
+      })
+      .orderBy('id');
   }
 
   getOrderedLabelsQuerySet() {

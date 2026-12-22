@@ -21,9 +21,9 @@ module.exports = {
     const path = await sails.helpers.boardMemberships.getProjectPath(inputs.id).intercept('pathNotFound', () => Errors.BOARD_MEMBERSHIP_NOT_FOUND);
 
     let { boardMembership } = path;
-    const { project } = path;
+    const { project, board } = path;
 
-    const isProjectManager = await sails.helpers.users.isProjectManager(currentUser.id, project.id);
+    const isProjectManager = await sails.helpers.users.canManageBoard.with({ user: currentUser, board });
     const isUserProjectManager = await sails.helpers.users.isProjectManager(boardMembership.userId, project.id);
     if (boardMembership.userId !== currentUser.id && !isProjectManager) {
       throw Errors.BOARD_MEMBERSHIP_NOT_FOUND; // Forbidden

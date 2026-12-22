@@ -1,0 +1,32 @@
+:global(#app) {
+  .groups, .hint {
+    width: 380px;
+    max-width: calc(100vw - 64px);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .select {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    height: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .delete {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    margin-right: 8px;
+  }
+  .hint {
+    margin: 12px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: normal;
+  }
+  .hint span { display: block; }
+}

@@ -34,7 +34,7 @@ module.exports = {
       throw Errors.PROJECT_NOT_FOUND;
     }
 
-    const isProjectManager = await sails.helpers.users.isProjectManager(currentUser.id, project.id);
+    const isProjectManager = await sails.helpers.users.canManageBoard.with({ user: currentUser, board });
     const isOwner = mailToken.userId === currentUser.id;
 
     if (!isOwner && !isProjectManager) {

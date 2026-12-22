@@ -4,7 +4,7 @@ import clsx from 'clsx';
 import PropTypes from 'prop-types';
 
 import { useField, useSteps, useUserEmailLookup } from '../../../hooks';
-import { Popup, Input, InputVariant, withPopup } from '../../Utils';
+import { Button, ButtonVariant, Popup, Input, InputVariant, withPopup } from '../../Utils';
 import MembershipActionsStep from '../MembershipActionsStep';
 import UserItem from './UserItem';
 
@@ -30,13 +30,16 @@ const AddStep = React.memo(
     deleteConfirmationContent,
     deleteConfirmationButtonContent,
     canEdit,
+    canEditPermissions,
     canLeaveIfLast,
     permissionsSelectStep,
+    groupSelectStep: GroupSelectStep,
     title,
     onCreate,
     onUpdate,
     onDelete,
     onUserEmailLookup,
+    onBack,
     onClose,
   }) => {
     const [t] = useTranslation();
@@ -65,6 +68,7 @@ const AddStep = React.memo(
     const handleUserSelect = useCallback(
       (id) => {
         if (!currentUserIds.includes(id)) {
+          if (!canEdit) return;
           if (permissionsSelectStep) {
             openStep(StepTypes.SELECT_PERMISSIONS, {
               userId: id,
@@ -82,7 +86,7 @@ const AddStep = React.memo(
           });
         }
       },
-      [currentUserIds, permissionsSelectStep, openStep, onCreate, onClose],
+      [currentUserIds, canEdit, permissionsSelectStep, openStep, onCreate, onClose],
     );
 
     const handleRoleSelect = useCallback(
@@ -101,6 +105,8 @@ const AddStep = React.memo(
 
     if (step) {
       switch (step.type) {
+        case 'GROUPS':
+          return <GroupSelectStep onBack={handleBack} onClose={onClose} />;
         case StepTypes.SELECT_PERMISSIONS: {
           const currentUser = users.find((user) => user.id === step.params.userId);
 
@@ -116,7 +122,7 @@ const AddStep = React.memo(
         }
         case StepTypes.ACTIONS: {
           const currentUser = users.find((user) => user.id === step.params.userId);
-          const membership = memberships.find((m) => m.userId === currentUser.id);
+          const membership = memberships.find((m) => m.userId === currentUser?.id);
 
           if (currentUser && membership) {
             return (
@@ -131,7 +137,8 @@ const AddStep = React.memo(
                 deleteConfirmationTitle={deleteConfirmationTitle}
                 deleteConfirmationContent={deleteConfirmationContent}
                 deleteConfirmationButtonContent={deleteConfirmationButtonContent}
-                canEdit={canEdit}
+                canEdit={canEdit || canEditPermissions || (!!GroupSelectStep && !!membership.boardGroupId)}
+                canDelete={canEdit}
                 canLeave={memberships.length > 1 || canLeaveIfLast}
                 onUpdate={(data) => onUpdate(membership.id, data)}
                 onDelete={() => onDelete(membership.id)}
@@ -151,23 +158,37 @@ const AddStep = React.memo(
 
     return (
       <>
-        <Popup.Header>{t(title, { context: 'title' })}</Popup.Header>
+        <Popup.Header onBack={onBack}>{t(title, { context: 'title' })}</Popup.Header>
         <Popup.Content>
+          {GroupSelectStep && (
+            <Button type="button" variant={ButtonVariant.Popup} onClick={() => openStep('GROUPS')}>
+              Группы
+            </Button>
+          )}
           <Input ref={searchField} variant={InputVariant.Default} value={search} placeholder={t('common.searchUsers')} onChange={handleSearchChange} />
           {filteredUsers.length > 0 && (
             <div className={clsx(s.users, gs.scrollableY)}>
-              {filteredUsers.map((user) => (
-                <UserItem
-                  key={user.id}
-                  name={user.name}
-                  email={user.email}
-                  username={user.username}
-                  avatarUrl={user.avatarUrl}
-                  role={membershipsByUserId.get(user.id)?.role}
-                  isActive={currentUserIds.includes(user.id)}
-                  onSelect={() => handleUserSelect(user.id)}
-                />
-              ))}
+              {filteredUsers
+                .filter((user) => canEdit || currentUserIds.includes(user.id))
+                .map((user) => (
+                  <UserItem
+                    key={user.id}
+                    name={user.name}
+                    email={user.email}
+                    username={user.username}
+                    avatarUrl={user.avatarUrl}
+                    role={membershipsByUserId.get(user.id)?.role}
+                    roleId={membershipsByUserId.get(user.id)?.roleId}
+                    groupColor={membershipsByUserId.get(user.id)?.groupColor}
+                    groupLabel={
+                      membershipsByUserId.get(user.id)?.boardGroupId
+                        ? `${membershipsByUserId.get(user.id).groupName} · ${membershipsByUserId.get(user.id).isRoleOverridden ? 'Личная роль' : 'Права группы'}`
+                        : undefined
+                    }
+                    isActive={currentUserIds.includes(user.id)}
+                    onSelect={() => handleUserSelect(user.id)}
+                  />
+                ))}
             </div>
           )}
         </Popup.Content>
@@ -180,6 +201,7 @@ AddStep.propTypes = {
   memberships: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
   users: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
   currentUserIds: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
+  groupSelectStep: PropTypes.elementType,
   permissionsSelectStep: PropTypes.elementType,
   title: PropTypes.string,
   leaveButtonContent: PropTypes.string,
@@ -190,16 +212,21 @@ AddStep.propTypes = {
   deleteConfirmationTitle: PropTypes.string,
   deleteConfirmationContent: PropTypes.string,
   deleteConfirmationButtonContent: PropTypes.string,
+  canEditPermissions: PropTypes.bool,
   canEdit: PropTypes.bool.isRequired,
   canLeaveIfLast: PropTypes.bool.isRequired,
   onCreate: PropTypes.func.isRequired,
   onUpdate: PropTypes.func,
   onDelete: PropTypes.func.isRequired,
   onUserEmailLookup: PropTypes.func.isRequired,
+  onBack: PropTypes.func,
   onClose: PropTypes.func.isRequired,
 };
 
 AddStep.defaultProps = {
+  onBack: undefined,
+  canEditPermissions: false,
+  groupSelectStep: undefined,
   permissionsSelectStep: undefined,
   title: 'common.addMember',
   leaveButtonContent: undefined,
@@ -212,5 +239,7 @@ AddStep.defaultProps = {
   deleteConfirmationButtonContent: undefined,
   onUpdate: undefined,
 };
+
+export { AddStep };
 
 export default withPopup(AddStep);

@@ -138,8 +138,7 @@ export function* updateBoardMembership(id, data) {
   try {
     ({ item: boardMembership } = yield call(request, api.updateBoardMembership, id, data));
   } catch (error) {
-    yield put(actions.updateBoardMembership.success(previous));
-    yield put(actions.updateBoardMembership.failure(id, error));
+    yield put(actions.updateBoardMembership.failure(id, error, previous));
     return;
   }
 
