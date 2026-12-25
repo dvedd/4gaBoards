@@ -63,19 +63,7 @@ const Memberships = React.memo(
             </MembershipActionsStep>
           </DraggableUser>
         ))}
-        {!canEdit && !canEditPermissions && !groupSelectStep && items.length > visibleMembersCount && (
-          <Button
-            variant={ButtonVariant.Icon}
-            className={clsx(s.addUser, s.moreMembersButton, s.cannotEdit)}
-            title={items
-              .slice(visibleMembersCount)
-              .map((item) => item.user.name)
-              .join(',\n')}
-          >
-            +{items.length - visibleMembersCount}
-          </Button>
-        )}
-        {(canEdit || canEditPermissions || groupSelectStep) && (
+        {items.length > visibleMembersCount && (
           <AddPopup
             memberships={items}
             users={allUsers}
